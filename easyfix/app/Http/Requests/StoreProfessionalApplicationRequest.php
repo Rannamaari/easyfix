@@ -14,7 +14,7 @@ class StoreProfessionalApplicationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'phone' => ['required', 'string', 'max:30'],
+            'phone' => ['required', 'string', 'max:30', 'regex:/^(\+?960)?[\s-]?[3679]\d{2}[\s-]?\d{4}$/'],
         ];
     }
 
@@ -22,6 +22,7 @@ class StoreProfessionalApplicationRequest extends FormRequest
     {
         return [
             'phone.required' => 'Please provide a phone number so we can contact you.',
+            'phone.regex' => 'Enter a valid Maldivian phone number, for example 777 1234.',
         ];
     }
 }

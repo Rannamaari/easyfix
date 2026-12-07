@@ -9,6 +9,16 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Demo logins use a well-known password, so they are only ever created on a developer machine.
+        if (! app()->environment('local', 'testing')) {
+            $this->call([
+                ServiceCategorySeeder::class,
+                BlogPostSeeder::class,
+            ]);
+
+            return;
+        }
+
         // Create admin if not exists
         User::firstOrCreate(
             ['email' => 'admin@easyfix.com'],

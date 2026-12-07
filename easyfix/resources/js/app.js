@@ -230,3 +230,48 @@ document.addEventListener('DOMContentLoaded', () => {
     setupUserMenu();
     setupDesktopNavIndicator();
 });
+
+/* ---------- App (PWA): install button + service worker ---------- */
+let deferredInstallPrompt = null;
+
+function setInstallButtonsVisible(visible) {
+    document.querySelectorAll('[data-install-app]').forEach((element) => {
+        element.classList.toggle('hidden', !visible);
+    });
+}
+
+window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    setInstallButtonsVisible(true);
+});
+
+window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    setInstallButtonsVisible(false);
+});
+
+document.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-install-app]');
+    if (!button || !deferredInstallPrompt) return;
+    event.preventDefault();
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    setInstallButtonsVisible(false);
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    // iPhone has no install prompt: show a short "Add to Home Screen" hint instead.
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isIos && !isStandalone) {
+        document.querySelectorAll('[data-install-ios-hint]').forEach((element) => element.classList.remove('hidden'));
+    }
+});
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+}

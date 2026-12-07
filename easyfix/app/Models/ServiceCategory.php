@@ -49,6 +49,36 @@ class ServiceCategory extends Model
         return $this->hasMany(JobRequest::class);
     }
 
+    /**
+     * Name of the illustrated icon (x-service-icon) that best matches this category.
+     */
+    public function illustrationName(): string
+    {
+        $text = Str::lower($this->slug . ' ' . $this->name);
+
+        $map = [
+            'washing-machine-repair' => ['wash', 'laundry'],
+            'oven-repair' => ['oven', 'cooker', 'stove'],
+            'ac-repair' => ['ac-', ' ac', 'a/c', 'air con', 'aircon', 'cooling'],
+            'appliance-repair' => ['appliance', 'fridge', 'refrigerator', 'microwave'],
+            'electrical' => ['electric'],
+            'plumbing' => ['plumb'],
+            'carpentry' => ['carpent', 'wood', 'handyman'],
+            'door-lock-repair' => ['door', 'lock'],
+            'cleaning' => ['clean'],
+            'small-moving' => ['mov', 'transport', 'pickup'],
+            'moto-mechanic' => ['moto', 'bike', 'mechanic', 'cycle'],
+        ];
+
+        foreach ($map as $icon => $needles) {
+            if (Str::contains(' ' . $text, $needles)) {
+                return $icon;
+            }
+        }
+
+        return 'default';
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true);

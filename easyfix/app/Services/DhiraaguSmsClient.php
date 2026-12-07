@@ -149,6 +149,12 @@ class DhiraaguSmsClient
         ?string $errorMessage,
         array $metadata = [],
     ): void {
+        // Never keep secrets (such as login codes) readable in the SMS log.
+        if (isset($metadata['log_content'])) {
+            $content = (string) $metadata['log_content'];
+            unset($metadata['log_content']);
+        }
+
         $base = [
             'user_id' => $metadata['user_id'] ?? null,
             'job_request_id' => $metadata['job_request_id'] ?? null,

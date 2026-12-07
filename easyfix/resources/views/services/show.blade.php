@@ -50,7 +50,7 @@
     </x-slot>
 
     @php
-        $ctaUrl = auth()->check() ? route('jobs.create') : route('register');
+        $ctaUrl = auth()->check() ? route('jobs.create', ['category' => $slug]) : route('register');
         $ctaLabel = auth()->check() ? 'Request This Service' : 'Register to Request Service';
     @endphp
 
@@ -63,9 +63,7 @@
         <div class="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1.2fr)_0.8fr] lg:items-center">
             <div>
                 <a href="{{ route('services.index') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-300 dark:hover:text-blue-200"><x-heroicon-o-arrow-left class="h-4 w-4" /> All services</a>
-                <div class="mt-7 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">
-                    <x-dynamic-component :component="'heroicon-o-' . $service['icon']" class="h-7 w-7" />
-                </div>
+                <div class="mt-7"><x-service-icon :name="$slug" class="h-20 w-20" /></div>
                 <h1 class="mt-6 text-4xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-5xl">{{ $service['name'] }} in Malé, Hulhumalé &amp; Villingili</h1>
                 <p class="mt-6 max-w-2xl text-lg leading-8 text-gray-600 dark:text-slate-300">{{ $service['intro'] }}</p>
                 <div class="mt-8 flex flex-col gap-3 sm:flex-row">

@@ -23,7 +23,7 @@
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
         <link rel="shortcut icon" href="/favicon-32x32.png" type="image/png">
-        <link rel="manifest" href="/site.webmanifest">
+        <x-pwa-head />
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -59,5 +59,6 @@
                 {{ $slot }}
             </main>
         </div>
+        <x-mobile-tabbar />
     </body>
 </html>

@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rules;
 use Illuminate\View\View;
@@ -19,6 +20,13 @@ use Illuminate\Support\Str;
 
 class RegisteredUserController extends Controller
 {
+    /** Text stored in the SMS log in place of the real code. */
+    private const OTP_LOG_TEXT = 'Your EasyFix verification code is ******. It expires in 10 minutes.';
+
+    /** Codes one phone number may request, whatever IP address asks. */
+    private const OTP_PER_PHONE_HOURLY = 5;
+    private const OTP_PER_PHONE_DAILY = 10;
+
     /**
      * Display the registration view.
      */
@@ -61,7 +69,18 @@ class RegisteredUserController extends Controller
             ])->withInput();
         }
 
+        if ($this->isAdminPhone($localPhone)) {
+            return redirect()->route('login.password')->withErrors([
+                'login' => 'Please sign in with your password for this account.',
+            ]);
+        }
+
+        if ($message = $this->otpSendingBlockedMessage($localPhone)) {
+            return back()->withErrors(['phone' => $message])->withInput();
+        }
+
         RateLimiter::hit($rateLimitKey, 60);
+        $this->recordOtpSend($localPhone);
 
         SignupVerification::query()
             ->where('phone', $localPhone)
@@ -84,6 +103,7 @@ class RegisteredUserController extends Controller
             'type' => 'auth_otp',
             'flow' => $mode,
             'phone' => $localPhone,
+            'log_content' => self::OTP_LOG_TEXT,
         ]);
 
         if (! $result['ok']) {
@@ -165,7 +185,12 @@ class RegisteredUserController extends Controller
             ]);
         }
 
+        if ($message = $this->otpSendingBlockedMessage($signupVerification->phone)) {
+            return back()->withErrors(['otp' => $message]);
+        }
+
         RateLimiter::hit($rateLimitKey, 60);
+        $this->recordOtpSend($signupVerification->phone);
 
         $otp = (string) random_int(100000, 999999);
         $signupVerification->markOtp($otp);
@@ -176,6 +201,7 @@ class RegisteredUserController extends Controller
             'type' => 'auth_otp_resend',
             'flow' => $request->query('mode', 'register'),
             'phone' => $signupVerification->phone,
+            'log_content' => self::OTP_LOG_TEXT,
         ]);
 
         if (! $result['ok']) {
@@ -206,6 +232,10 @@ class RegisteredUserController extends Controller
     {
         if (! $signupVerification->verified_at) {
             return redirect()->route('register.verify', $signupVerification);
+        }
+
+        if (User::query()->where('phone', $signupVerification->phone)->exists()) {
+            return $this->handleVerifiedPhone($signupVerification, $request);
         }
 
         $request->validate([
@@ -269,6 +299,15 @@ class RegisteredUserController extends Controller
     {
         $user = User::query()->where('phone', $signupVerification->phone)->first();
 
+        if ($user && $user->isAdmin()) {
+            // Admin accounts never sign in with an SMS code alone.
+            $signupVerification->delete();
+
+            return redirect()->route('login.password')->withErrors([
+                'login' => 'Please sign in with your password for this account.',
+            ]);
+        }
+
         if ($user) {
             $user->forceFill([
                 'phone_verified_at' => $user->phone_verified_at ?: now(),
@@ -283,6 +322,45 @@ class RegisteredUserController extends Controller
         }
 
         return redirect()->route('register.complete', $signupVerification);
+    }
+
+    protected function isAdminPhone(string $localPhone): bool
+    {
+        return User::query()
+            ->where('phone', $localPhone)
+            ->where('role', 'admin')
+            ->exists();
+    }
+
+    /**
+     * Returns a message when no more codes may be sent, otherwise null.
+     * Caps are per phone number and site-wide, so changing IP address does not help.
+     */
+    protected function otpSendingBlockedMessage(string $localPhone): ?string
+    {
+        if (RateLimiter::tooManyAttempts('otp-phone-hour:' . $localPhone, self::OTP_PER_PHONE_HOURLY)
+            || RateLimiter::tooManyAttempts('otp-phone-day:' . $localPhone, self::OTP_PER_PHONE_DAILY)) {
+            return 'Too many codes were requested for this number. Please try again later or call us on 999 6210.';
+        }
+
+        $dailyCap = (int) config('services.dhiraagu_sms.otp_daily_cap', 500);
+
+        if ($dailyCap > 0 && RateLimiter::tooManyAttempts('otp-global-day:' . now()->toDateString(), $dailyCap)) {
+            Log::critical('EasyFix OTP daily cap reached. Further login codes are blocked until tomorrow.', [
+                'cap' => $dailyCap,
+            ]);
+
+            return 'We cannot send verification codes right now. Please call or WhatsApp us on 999 6210.';
+        }
+
+        return null;
+    }
+
+    protected function recordOtpSend(string $localPhone): void
+    {
+        RateLimiter::hit('otp-phone-hour:' . $localPhone, 3600);
+        RateLimiter::hit('otp-phone-day:' . $localPhone, 86400);
+        RateLimiter::hit('otp-global-day:' . now()->toDateString(), 86400);
     }
 
     protected function normalizeLocalPhone(string $phone, DhiraaguSmsClient $smsClient): ?string

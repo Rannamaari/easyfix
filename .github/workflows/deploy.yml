@@ -26,6 +26,14 @@ jobs:
             # Install dependencies
             composer install --no-dev --optimize-autoloader --no-interaction
 
+            # Build CSS/JS (public/build is not in git, so it must be built on the server)
+            if command -v npm >/dev/null 2>&1; then
+              npm ci --no-audit --no-fund
+              npm run build
+            else
+              echo "WARNING: npm not found on server - run 'npm ci && npm run build' manually"
+            fi
+
             # Run migrations
             php artisan migrate --force
 

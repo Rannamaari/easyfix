@@ -4,8 +4,6 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <x-adsense-verification />
-
     {{-- SEO Optimized Title --}}
     <title>EasyFix.mv - Book Home &amp; Repair Services Online</title>
 
@@ -35,7 +33,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
     <link rel="shortcut icon" href="/favicon-32x32.png" type="image/png">
-    <link rel="manifest" href="/site.webmanifest">
+    <x-pwa-head />
 
     {{-- Fonts --}}
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -118,42 +116,13 @@
     {{-- Navigation --}}
     <x-navbar />
 
-    {{-- Beta Announcement Banner --}}
-    <div class="border-b border-gray-200 bg-gray-50 dark:border-slate-800 dark:bg-slate-900">
-        <div class="max-w-7xl mx-auto px-4 py-3">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-center gap-3 sm:gap-4">
-                {{-- Beta Badge + Headline --}}
-                <div class="flex items-center gap-2">
-                    <span class="inline-flex items-center gap-1 bg-blue-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">
-                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
-                        BETA
-                    </span>
-                    <span class="text-gray-900 dark:text-white text-sm font-semibold">
-                        Soft opening with limited daily slots
-                    </span>
-                </div>
-
-                {{-- Service Pills --}}
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 text-xs font-medium px-2.5 py-1 rounded-full">
-                        <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
-                        Available: AC Repair · Appliances Repair · Cleaning · Carpentry · On-Site Motorcycle Mechanic
-                    </span>
-                    <span class="inline-flex items-center gap-1.5 bg-gray-200 text-gray-600 dark:bg-slate-700 dark:text-slate-300 text-xs font-medium px-2.5 py-1 rounded-full">
-                        <span class="w-1.5 h-1.5 bg-gray-400 dark:bg-slate-500 rounded-full"></span>
-                        We have limited staff and fewer slots right now. Thank you for your patience if we cannot attend to every request immediately — we will always do our best to help.
-                    </span>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <main>
         {{-- HERO SECTION --}}
         @php
             $heroBanners = [
                 [
-                    'image' => asset('hero/easyfix-ac-repair-male-maldives.png'),
+                    'image' => asset('hero/easyfix-ac-repair-male-maldives.webp'),
+                    'image_mobile' => asset('hero/easyfix-ac-repair-male-maldives-mobile.webp'),
                     'alt' => 'EasyFix AC repair service banner in Greater Male Area',
                     'guest_badge' => 'AC Repair Across Greater Malé',
                     'guest_heading' => 'Fast AC Repair When Cooling Stops',
@@ -162,7 +131,8 @@
                     'auth_copy' => 'Book a technician for <strong>AC repair, maintenance, or troubleshooting</strong> and we will help you get cool again fast.',
                 ],
                 [
-                    'image' => asset('hero/easyfix-electrical-repair-male-maldives.png'),
+                    'image' => asset('hero/easyfix-electrical-repair-male-maldives.webp'),
+                    'image_mobile' => asset('hero/easyfix-electrical-repair-male-maldives-mobile.webp'),
                     'alt' => 'EasyFix electrical repair service banner in Male Maldives',
                     'guest_badge' => 'Electrical Help On Call',
                     'guest_heading' => 'Electrical Repairs for Switches, Lights and Sockets',
@@ -171,7 +141,8 @@
                     'auth_copy' => 'Send your request for <strong>lights, sockets, switches, and small electrical repairs</strong> and we will route it to the right team.',
                 ],
                 [
-                    'image' => asset('hero/easyfix-handyman-services-greater-male-area.png'),
+                    'image' => asset('hero/easyfix-handyman-services-greater-male-area.webp'),
+                    'image_mobile' => asset('hero/easyfix-handyman-services-greater-male-area-mobile.webp'),
                     'alt' => 'EasyFix handyman services banner in Greater Male Area',
                     'guest_badge' => 'Trusted Handyman Support',
                     'guest_heading' => 'Handyman Services in Greater Malé Area',
@@ -180,7 +151,8 @@
                     'auth_copy' => 'Need something fixed? We handle <strong>home repairs, appliance issues, and on-site service calls</strong> across the Greater Malé area.',
                 ],
                 [
-                    'image' => asset('hero/easyfix-home-service-banner-maldives.png'),
+                    'image' => asset('hero/easyfix-home-service-banner-maldives.webp'),
+                    'image_mobile' => asset('hero/easyfix-home-service-banner-maldives-mobile.webp'),
                     'alt' => 'EasyFix home service banner in Maldives',
                     'guest_badge' => 'Home Services Made Easy',
                     'guest_heading' => 'Book Home Repair Services Without the Hassle',
@@ -189,7 +161,8 @@
                     'auth_copy' => 'Use your dashboard to request <strong>repairs, follow updates, and manage jobs</strong> with one clean workflow.',
                 ],
                 [
-                    'image' => asset('hero/easyfix-carpentry-services-maldives.png'),
+                    'image' => asset('hero/easyfix-carpentry-services-maldives.webp'),
+                    'image_mobile' => asset('hero/easyfix-carpentry-services-maldives-mobile.webp'),
                     'alt' => 'EasyFix carpentry services banner in Greater Male Area',
                     'guest_badge' => 'New: Carpentry Support',
                     'guest_heading' => 'Carpentry Help for Doors, Shelves and Small Fixes',
@@ -198,305 +171,228 @@
                     'auth_copy' => 'Book <strong>carpentry support for doors, cabinets, shelves and interior touch-ups</strong> and we will try to assign the earliest available slot.',
                 ],
             ];
-            $selectedHeroBanner = $heroBanners[array_rand($heroBanners)];
+            $selectedHeroBanner = $heroBanners[0];
+            $bookHref = auth()->check() ? route('jobs.create') : route('register');
+            $whatsappIcon = 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z';
         @endphp
-        <section id="hero" class="relative overflow-hidden bg-slate-950" aria-labelledby="hero-heading">
-            <div class="absolute inset-0 hidden md:block">
+        <section id="hero" class="relative isolate overflow-hidden bg-slate-950" aria-labelledby="hero-heading">
+            <picture class="absolute inset-0 -z-10">
+                <source id="hero-source-mobile" media="(max-width: 767px)" srcset="{{ $selectedHeroBanner['image_mobile'] }}">
                 <img
+                    id="hero-background-image"
                     src="{{ $selectedHeroBanner['image'] }}"
                     alt="{{ $selectedHeroBanner['alt'] }}"
+                    width="1600" height="616"
+                    fetchpriority="high"
                     class="h-full w-full object-cover object-center"
                 >
-                <div class="absolute inset-0 bg-slate-950/42 dark:bg-slate-950/56"></div>
-                <div class="absolute inset-0 bg-[linear-gradient(90deg,rgba(2,6,23,0.78)_0%,rgba(2,6,23,0.56)_38%,rgba(2,6,23,0.16)_70%,rgba(2,6,23,0.44)_100%)] dark:bg-[linear-gradient(90deg,rgba(2,6,23,0.84)_0%,rgba(2,6,23,0.64)_38%,rgba(2,6,23,0.24)_70%,rgba(2,6,23,0.5)_100%)]"></div>
-                <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,0.14),transparent_34%),linear-gradient(to_bottom,rgba(15,23,42,0.08),rgba(15,23,42,0.68))] dark:bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,0.12),transparent_34%),linear-gradient(to_bottom,rgba(15,23,42,0.16),rgba(15,23,42,0.76))]"></div>
-            </div>
-            {{-- Interactive glow blob --}}
-            <div id="hero-glow" class="pointer-events-none absolute hidden md:block -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full opacity-0 transition-opacity duration-500 bg-[radial-gradient(circle,rgba(59,130,246,0.15)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(59,130,246,0.1)_0%,transparent_70%)]" style="left:-100px;top:-100px"></div>
-            <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-                @auth
-                {{-- Personalized Hero for Logged-in Users --}}
-                <div class="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_24rem]">
-                    <div class="max-w-3xl rounded-[2rem] border border-white/10 bg-slate-950/34 px-6 py-8 shadow-2xl shadow-slate-950/30 backdrop-blur-md sm:px-8 sm:py-10 dark:bg-slate-950/46 dark:border-white/10">
-                    <div class="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-500/12 px-3 py-1.5 text-sm font-medium text-emerald-50 backdrop-blur-sm mb-6">
-                        <x-heroicon-s-hand-raised class="w-4 h-4" />
-                        <span>Welcome back</span>
-                    </div>
+            </picture>
+            {{-- Darkening layers keep the text readable over the photo --}}
+            <div class="absolute inset-0 -z-10 bg-gradient-to-b from-slate-950/85 via-slate-950/80 to-slate-950/95 md:bg-none"></div>
+            <div class="absolute inset-0 -z-10 hidden md:block bg-[linear-gradient(90deg,rgba(2,6,23,0.88)_0%,rgba(2,6,23,0.66)_42%,rgba(2,6,23,0.2)_72%,rgba(2,6,23,0.45)_100%)]"></div>
 
-                    <h1 id="hero-heading" class="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-white [text-shadow:0_10px_30px_rgba(2,6,23,0.55)]">
-                        {{ $selectedHeroBanner['auth_heading'] }}
+            <div class="relative mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pb-28 sm:pt-20 lg:px-8">
+                <div class="max-w-2xl">
+                    @auth
+                        <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-emerald-50 sm:mb-6 sm:text-sm">
+                            <x-heroicon-s-hand-raised class="h-4 w-4" />
+                            <span>Welcome back, {{ \Illuminate\Support\Str::of(auth()->user()->name)->before(' ') }}</span>
+                        </div>
+                    @else
+                        <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-300/30 bg-blue-500/15 px-3 py-1.5 text-xs font-medium text-blue-50 sm:mb-6 sm:text-sm">
+                            <x-heroicon-s-map-pin class="h-4 w-4" />
+                            <span id="hero-badge">{{ $selectedHeroBanner['guest_badge'] }}</span>
+                        </div>
+                    @endauth
+
+                    <h1 id="hero-heading" class="text-[2rem] font-bold leading-[1.15] text-white sm:text-5xl lg:text-6xl">
+                        <span id="hero-heading-text">{{ auth()->check() ? $selectedHeroBanner['auth_heading'] : $selectedHeroBanner['guest_heading'] }}</span>
                     </h1>
 
-                    <p class="mt-6 max-w-xl text-lg text-slate-100 sm:text-xl">
-                        Hi, {{ auth()->user()->name }}. {!! $selectedHeroBanner['auth_copy'] !!}
+                    <p class="mt-4 max-w-xl text-base text-slate-100 sm:mt-6 sm:text-xl">
+                        <span id="hero-copy">{!! auth()->check() ? $selectedHeroBanner['auth_copy'] : $selectedHeroBanner['guest_copy'] !!}</span>
                     </p>
 
-                    <div class="mt-8 grid gap-3 sm:grid-cols-2 xl:flex xl:flex-wrap">
-                        <a href="{{ route('jobs.create') }}" class="inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-blue-400/70 bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-950/30 transition-all hover:bg-blue-500 hover:shadow-blue-950/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:text-base">
-                            <x-heroicon-o-wrench-screwdriver class="w-5 h-5" />
+                    <div class="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:flex sm:flex-wrap">
+                        <a href="{{ $bookHref }}" class="col-span-2 inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-2xl bg-blue-600 px-6 py-3.5 text-base font-semibold text-white shadow-lg shadow-blue-950/40 transition hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
+                            <x-heroicon-o-wrench-screwdriver class="h-5 w-5" />
                             Request a Service
                         </a>
-                        <a href="{{ route('jobs.index') }}" class="inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-200/90 bg-white px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-slate-950/10 transition-all hover:border-white hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 dark:border-slate-300/80 dark:bg-white dark:text-slate-950 dark:shadow-black/30 dark:hover:border-white dark:hover:bg-slate-100 sm:text-base">
-                            <x-heroicon-o-clipboard-document-list class="w-5 h-5" />
-                            View My Jobs
-                        </a>
-                        <a href="tel:+9609996210" class="inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-emerald-300/70 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-950 shadow-lg shadow-emerald-950/10 transition-all hover:bg-emerald-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 dark:border-emerald-300/80 dark:bg-emerald-50 dark:text-emerald-950 dark:shadow-black/20 dark:hover:border-emerald-200 dark:hover:bg-emerald-100 sm:col-span-2 sm:text-base xl:col-auto">
-                            <x-heroicon-o-phone class="w-5 h-5" />
-                            Call: 999 6210
+                        @auth
+                            <a href="{{ route('jobs.index') }}" class="inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3.5 text-sm font-semibold text-slate-900 shadow-lg shadow-slate-950/20 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:text-base">
+                                <x-heroicon-o-clipboard-document-list class="h-5 w-5" />
+                                My Jobs
+                            </a>
+                        @else
+                            <a href="https://wa.me/9609996210?text=Hi,%20I%20need%20a%20repair%20service" target="_blank" rel="noopener" class="inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-2xl bg-green-600 px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-slate-950/20 transition hover:bg-green-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-300 sm:text-base">
+                                <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $whatsappIcon }}"/></svg>
+                                WhatsApp
+                            </a>
+                        @endauth
+                        <a href="tel:+9609996210" class="inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3.5 text-sm font-semibold text-slate-900 shadow-lg shadow-slate-950/20 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:text-base">
+                            <x-heroicon-o-phone class="h-5 w-5 text-blue-600" />
+                            <span class="sm:hidden">Call</span><span class="hidden sm:inline">Call 999 6210</span>
                         </a>
                     </div>
 
-                    <p class="mt-6 text-sm text-slate-200/95">
-                        ✓ Same-day service &nbsp; ✓ No hidden charges &nbsp; ✓ Trained team
-                    </p>
-                    </div>
-
-                    <div class="md:hidden">
-                        <div class="overflow-hidden rounded-[2rem] border border-white/10 bg-white/5 shadow-2xl shadow-slate-950/20">
-                            <img
-                                src="{{ $selectedHeroBanner['image'] }}"
-                                alt="{{ $selectedHeroBanner['alt'] }}"
-                                class="h-64 w-full object-contain object-center bg-slate-950/30"
-                            >
-                        </div>
-                    </div>
+                    <ul class="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm text-slate-100 sm:mt-6">
+                        @foreach(['Same-day service', 'No hidden charges', 'Trained team'] as $point)
+                            <li class="inline-flex items-center gap-1.5">
+                                <x-heroicon-s-check-circle class="h-4 w-4 text-emerald-400" />
+                                {{ $point }}
+                            </li>
+                        @endforeach
+                    </ul>
                 </div>
-                @else
-                {{-- Default Hero for Guests --}}
-                <div class="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_24rem]">
-                    <div class="max-w-3xl rounded-[2rem] border border-white/10 bg-slate-950/34 px-6 py-8 shadow-2xl shadow-slate-950/30 backdrop-blur-md sm:px-8 sm:py-10 dark:bg-slate-950/46 dark:border-white/10">
-                    <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-300/20 bg-blue-500/12 px-3 py-1.5 text-sm font-medium text-blue-50 backdrop-blur-sm">
-                        <x-heroicon-s-map-pin class="w-4 h-4" />
-                        <span>{{ $selectedHeroBanner['guest_badge'] }}</span>
-                    </div>
+            </div>
 
-                    <h1 id="hero-heading" class="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-white [text-shadow:0_10px_30px_rgba(2,6,23,0.55)]">
-                        {{ $selectedHeroBanner['guest_heading'] }}
-                    </h1>
-
-                    <p class="mt-6 max-w-xl text-lg text-slate-100 sm:text-xl">
-                        {!! $selectedHeroBanner['guest_copy'] !!}
-                    </p>
-
-                    <div class="mt-8 flex flex-col sm:flex-row gap-4">
-                        <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-400/70 bg-blue-600 px-6 py-3.5 font-semibold text-white shadow-lg shadow-blue-950/30 transition-all hover:bg-blue-500 hover:shadow-blue-950/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
-                            <x-heroicon-o-calendar-days class="w-5 h-5" />
-                            Register
-                        </a>
-                        <a href="tel:+9609996210" class="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-300/70 bg-emerald-50 px-6 py-3.5 font-semibold text-emerald-950 shadow-lg shadow-emerald-950/10 transition-all hover:bg-emerald-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 dark:border-emerald-300/80 dark:bg-emerald-50 dark:text-emerald-950 dark:shadow-black/20 dark:hover:border-emerald-200 dark:hover:bg-emerald-100">
-                            <x-heroicon-o-phone class="w-5 h-5" />
-                            Call: 999 6210
-                        </a>
-                        <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200/90 bg-white px-6 py-3.5 font-semibold text-blue-700 shadow-lg shadow-slate-950/10 transition-all hover:border-white hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 dark:border-slate-500/70 dark:bg-slate-900/96 dark:text-blue-200 dark:shadow-black/30 dark:hover:border-slate-300 dark:hover:bg-slate-800">
-                            <x-heroicon-o-user-plus class="w-5 h-5" />
-                            Sign Up Free
-                        </a>
-                    </div>
-
-                    <p class="mt-6 text-sm text-slate-200/95">
-                        ✓ Same-day service &nbsp; ✓ No hidden charges &nbsp; ✓ Trained team
-                    </p>
-                    </div>
-
-                    <div class="md:hidden">
-                        <div class="overflow-hidden rounded-[2rem] border border-white/10 bg-white/5 shadow-2xl shadow-slate-950/20">
-                            <img
-                                src="{{ $selectedHeroBanner['image'] }}"
-                                alt="{{ $selectedHeroBanner['alt'] }}"
-                                class="h-64 w-full object-contain object-center bg-slate-950/30"
-                            >
-                        </div>
-                    </div>
+            <div class="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/15 bg-slate-950/75 px-1.5 py-1 shadow-lg backdrop-blur-md sm:bottom-6 sm:gap-2 sm:px-2 sm:py-2" role="group" aria-label="Hero banner controls">
+                <button type="button" id="hero-previous" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-white transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-10 sm:w-10" aria-label="Show previous service banner">
+                    <x-heroicon-o-chevron-left class="h-5 w-5" />
+                </button>
+                <div id="hero-dots" class="flex items-center" role="group" aria-label="Choose a service banner">
+                    @foreach($heroBanners as $index => $banner)
+                        <button type="button" class="hero-dot inline-flex h-9 w-7 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-10 sm:w-9" data-slide="{{ $index }}" aria-label="Show banner {{ $index + 1 }}: {{ $banner['guest_badge'] }}" aria-pressed="{{ $index === 0 ? 'true' : 'false' }}"><span class="block h-2.5 rounded-full transition-all duration-300 {{ $index === 0 ? 'w-7 bg-white' : 'w-2.5 bg-white/45' }}"></span></button>
+                    @endforeach
                 </div>
-                @endauth
+                <button type="button" id="hero-next" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-white transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-10 sm:w-10" aria-label="Show next service banner">
+                    <x-heroicon-o-chevron-right class="h-5 w-5" />
+                </button>
+            </div>
+        </section>
+
+        {{-- QUICK FACTS --}}
+        <section class="border-b border-gray-200 bg-white dark:border-slate-800 dark:bg-slate-950" aria-label="Key information">
+            <div class="mx-auto grid max-w-6xl grid-cols-3 divide-x divide-gray-200 px-2 py-4 text-center dark:divide-slate-800 sm:px-6 sm:py-5 lg:px-8">
+                <div class="px-2">
+                    <p class="text-sm font-bold text-gray-900 dark:text-white sm:text-lg">From MVR 350</p>
+                    <p class="mt-0.5 text-[11px] leading-tight text-gray-500 dark:text-slate-400 sm:text-sm">Site visit &amp; diagnosis</p>
+                </div>
+                <div class="px-2">
+                    <p class="text-sm font-bold text-gray-900 dark:text-white sm:text-lg">Sat – Thu</p>
+                    <p class="mt-0.5 text-[11px] leading-tight text-gray-500 dark:text-slate-400 sm:text-sm">Open until 10 PM, closed Fridays</p>
+                </div>
+                <div class="px-2">
+                    <p class="text-sm font-bold text-gray-900 dark:text-white sm:text-lg">Greater Malé</p>
+                    <p class="mt-0.5 text-[11px] leading-tight text-gray-500 dark:text-slate-400 sm:text-sm">Malé, Hulhumalé, Villingili</p>
+                </div>
             </div>
         </section>
 
         {{-- SERVICES SECTION --}}
-        <section id="services" class="py-16 sm:py-20 bg-white dark:bg-slate-950" aria-labelledby="services-heading">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                {{-- Section Header --}}
-                <div class="text-center mb-12">
-                    <h2 id="services-heading" class="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white">
-                        Home Repair Services in Greater Malé Area
+        <section id="services" class="bg-white py-10 dark:bg-slate-950 sm:py-20" aria-labelledby="services-heading">
+            <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                <div class="mb-6 sm:mb-12 sm:text-center">
+                    <h2 id="services-heading" class="text-2xl font-bold text-gray-900 dark:text-white sm:text-4xl">
+                        What do you need fixed?
                     </h2>
-                    <p class="mt-3 text-gray-600 dark:text-slate-400 max-w-xl mx-auto">
-                        Quick fixes for everyday problems. We serve Malé City, Hulhumalé Phase 1 & 2, and Villingili.
+                    <p class="mt-2 max-w-xl text-sm text-gray-600 dark:text-slate-400 sm:mx-auto sm:mt-3 sm:text-base">
+                        Home repair services in Malé City, Hulhumalé Phase 1 &amp; 2, and Villingili.
                     </p>
                 </div>
 
-                {{-- Services Grid --}}
-                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-4">
-                    @php
-                        $services = [
-                            ['icon' => 'sun', 'name' => 'AC Repair', 'slug' => 'ac-repair', 'desc' => 'Not cooling, leaking, error codes — quick diagnosis & fix.'],
-                            ['icon' => 'cube-transparent', 'name' => 'Appliances Repair', 'slug' => 'appliance-repair', 'desc' => 'Fridges, microwaves and small appliances — troubleshooting & repair.'],
-                            ['icon' => 'arrow-path', 'name' => 'Washing Machine Repair', 'slug' => 'washing-machine-repair', 'desc' => 'Not spinning, not draining, error codes — repairs & fixes.'],
-                            ['icon' => 'bolt', 'name' => 'Electrical', 'slug' => 'electrical', 'desc' => 'Switches, sockets, lights, wiring checks & minor repairs.'],
-                            ['icon' => 'wrench-screwdriver', 'name' => 'Plumbing', 'slug' => 'plumbing', 'desc' => 'Leaks, taps, blocked drains — small fixes & replacements.'],
-                            ['icon' => 'key', 'name' => 'Door & Lock Repair', 'slug' => 'door-lock-repair', 'desc' => 'Locks, handles, hinges, alignment — repair or replace.'],
-                            ['icon' => 'home-modern', 'name' => 'Carpentry', 'slug' => 'carpentry', 'desc' => 'Shelves, cabinets, fittings and light woodwork jobs.', 'is_new' => true],
-                            ['icon' => 'sparkles', 'name' => 'Cleaning', 'slug' => 'cleaning', 'desc' => 'Deep clean, move-out cleaning, bathroom/kitchen refresh.'],
-                            ['icon' => 'cube', 'name' => 'Small Moving', 'slug' => 'small-moving', 'desc' => 'Small loads: furniture & appliances within Greater Malé.'],
-                            ['icon' => 'wrench', 'name' => 'Moto Mechanic', 'slug' => 'moto-mechanic', 'desc' => 'On-site help for tyres, batteries, brakes and basic bike service.'],
-                        ];
-                    @endphp
+                @php
+                    $services = [
+                        ['name' => 'AC Repair', 'slug' => 'ac-repair', 'desc' => 'Not cooling, leaking, error codes.'],
+                        ['name' => 'Plumbing', 'slug' => 'plumbing', 'desc' => 'Leaks, taps, blocked drains.'],
+                        ['name' => 'Electrical', 'slug' => 'electrical', 'desc' => 'Switches, sockets, lights, wiring checks.'],
+                        ['name' => 'Washing Machine', 'slug' => 'washing-machine-repair', 'desc' => 'Not spinning, not draining, error codes.'],
+                        ['name' => 'Appliances', 'slug' => 'appliance-repair', 'desc' => 'Fridges, microwaves and small appliances.'],
+                        ['name' => 'Oven Repair', 'slug' => 'oven-repair', 'desc' => 'Ovens and cookers that will not heat or light.'],
+                        ['name' => 'Carpentry', 'slug' => 'carpentry', 'desc' => 'Shelves, cabinets, fittings, light woodwork.', 'is_new' => true],
+                        ['name' => 'Door & Lock', 'slug' => 'door-lock-repair', 'desc' => 'Locks, handles, hinges, alignment.'],
+                        ['name' => 'Cleaning', 'slug' => 'cleaning', 'desc' => 'Deep clean, move-out, kitchen and bathroom.'],
+                        ['name' => 'Small Moving', 'slug' => 'small-moving', 'desc' => 'Furniture and appliances within Greater Malé.'],
+                        ['name' => 'Moto Mechanic', 'slug' => 'moto-mechanic', 'desc' => 'On-site tyres, batteries, brakes, basic service.'],
+                    ];
+                @endphp
 
+                <div class="grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">
                     @foreach($services as $service)
-                        @php $comingSoon = !empty($service['coming_soon']); @endphp
-                        <a href="{{ route('services.show', $service['slug']) }}" class="relative rounded-2xl p-5 text-center border transition-all hover:-translate-y-1 hover:shadow-md
-                            {{ $comingSoon
-                                ? 'bg-gray-100 dark:bg-slate-900/60 border-gray-200 dark:border-slate-800 opacity-60 cursor-not-allowed pointer-events-none'
-                                : 'bg-gray-50 dark:bg-slate-900 border-gray-100 dark:border-slate-800 hover:border-blue-200 dark:hover:border-slate-700' }}">
-                            @if($comingSoon)
-                                <span class="absolute top-2 right-2 inline-flex items-center bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
-                                    Coming Soon
-                                </span>
-                            @elseif(!empty($service['is_new']))
-                                <span class="absolute top-2 right-2 inline-flex items-center bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
-                                    NEW
-                                </span>
-                            @else
-                                <span class="absolute top-2 right-2 inline-flex items-center bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300 text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
-                                    Available Now
-                                </span>
+                        <a href="{{ auth()->check() ? route('jobs.create', ['category' => $service['slug']]) : route('services.show', $service['slug']) }}" class="group relative flex flex-col items-center rounded-2xl text-center transition sm:border sm:border-gray-100 sm:bg-gray-50 sm:p-5 sm:hover:-translate-y-1 sm:hover:border-blue-200 sm:hover:shadow-md dark:sm:border-slate-800 dark:sm:bg-slate-900 dark:sm:hover:border-slate-700">
+                            @if(!empty($service['is_new']))
+                                <span class="absolute -top-1.5 right-1 z-10 rounded-full bg-blue-600 px-1.5 py-0.5 text-[10px] font-bold text-white sm:right-2 sm:top-2">NEW</span>
                             @endif
-                            <div class="w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3
-                                {{ $comingSoon ? 'bg-gray-200 dark:bg-slate-800' : 'bg-blue-100 dark:bg-blue-900/30' }}">
-                                <x-dynamic-component :component="'heroicon-o-' . $service['icon']"
-                                    class="w-6 h-6 {{ $comingSoon ? 'text-gray-400 dark:text-slate-500' : 'text-blue-600 dark:text-blue-400' }}" />
-                            </div>
-                            <h3 class="font-semibold {{ $comingSoon ? 'text-gray-400 dark:text-slate-500' : 'text-gray-900 dark:text-white' }}">{{ $service['name'] }}</h3>
-                            <p class="text-xs mt-1 {{ $comingSoon ? 'text-gray-400 dark:text-slate-600' : 'text-gray-500 dark:text-slate-400' }}">{{ $service['desc'] }}</p>
+                            <x-service-icon :name="$service['slug']" class="h-16 w-16 transition group-active:scale-95 sm:h-20 sm:w-20" />
+                            <h3 class="mt-2 text-xs font-semibold leading-tight text-gray-900 dark:text-white sm:mt-3 sm:text-sm">{{ $service['name'] }}</h3>
+                            <p class="mt-1 hidden text-xs text-gray-500 dark:text-slate-400 sm:block">{{ $service['desc'] }}</p>
                         </a>
                     @endforeach
-                </div>
-
-                <div class="mt-8 text-center">
-                    <a href="{{ route('services.index') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-300 dark:hover:text-blue-200">
-                        Explore all EasyFix services
-                        <x-heroicon-o-arrow-right class="h-4 w-4" />
+                    <a href="{{ route('services.index') }}" class="group relative flex flex-col items-center rounded-2xl text-center transition sm:border sm:border-gray-100 sm:bg-gray-50 sm:p-5 sm:hover:-translate-y-1 sm:hover:border-blue-200 sm:hover:shadow-md dark:sm:border-slate-800 dark:sm:bg-slate-900 dark:sm:hover:border-slate-700">
+                        <x-service-icon name="all" class="h-16 w-16 transition group-active:scale-95 sm:h-20 sm:w-20" />
+                        <h3 class="mt-2 text-xs font-semibold leading-tight text-blue-600 dark:text-blue-400 sm:mt-3 sm:text-sm">All Services</h3>
+                        <p class="mt-1 hidden text-xs text-gray-500 dark:text-slate-400 sm:block">See everything we do.</p>
                     </a>
                 </div>
 
-                {{-- Additional Services --}}
-                <p class="text-center mt-8 text-gray-600 dark:text-slate-400">
-                    Also: Cabinet/hinge repairs, furniture assembly, wall mounting (TV/shelves), curtain installation, and other small handyman tasks.
-                </p>
-                <p class="text-center mt-4 text-sm text-gray-500 dark:text-slate-400 max-w-3xl mx-auto">
-                    We are currently on a soft opening with limited staff and fewer daily slots. Thank you for bearing with us if we are unable to attend every request immediately — we truly appreciate your patience and will always try our best to help.
+                <p class="mt-8 text-sm text-gray-600 dark:text-slate-400 sm:text-center">
+                    Also: cabinet and hinge repairs, furniture assembly, wall mounting (TV, shelves), curtain installation, and other small handyman tasks.
                 </p>
             </div>
         </section>
 
         {{-- HOW IT WORKS --}}
-        <section id="how-it-works" class="py-16 sm:py-20 bg-gray-50 dark:bg-slate-900" aria-labelledby="how-heading">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center mb-12">
-                    <h2 id="how-heading" class="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white">
-                        How to Book a Handyman
-                    </h2>
-                    <p class="mt-3 text-gray-600 dark:text-slate-400">
-                        @auth
-                            Choose the fastest way to manage your next request.
-                        @else
-                            Multiple ways to book. Choose what works for you.
-                        @endauth
-                    </p>
+        <section id="how-it-works" class="bg-gray-50 py-10 dark:bg-slate-900 sm:py-20" aria-labelledby="how-heading">
+            <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                <div class="mb-6 sm:mb-12 sm:text-center">
+                    <h2 id="how-heading" class="text-2xl font-bold text-gray-900 dark:text-white sm:text-4xl">How it works</h2>
+                    <p class="mt-2 text-sm text-gray-600 dark:text-slate-400 sm:mt-3 sm:text-base">Three steps from problem to fixed.</p>
                 </div>
 
-                <div class="grid sm:grid-cols-3 gap-6 max-w-5xl mx-auto mb-12">
-                    {{-- Option 1: Register --}}
-                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-gray-200 dark:border-slate-700 text-center">
-                        <div class="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                            <x-heroicon-o-device-phone-mobile class="w-7 h-7 text-white" />
-                        </div>
-                        @auth
-                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Request a Service</h3>
-                            <p class="text-gray-600 dark:text-slate-400 text-sm mb-4">
-                                Use your EasyFix account to send a new request with your saved details and preferred address.
-                            </p>
-                            <a href="{{ route('jobs.create') }}" class="inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-lg font-medium hover:bg-blue-700 transition-colors text-sm">
-                                <x-heroicon-o-wrench-screwdriver class="w-4 h-4" />
-                                Request a Service
-                            </a>
-                        @else
-                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Register</h3>
-                            <p class="text-gray-600 dark:text-slate-400 text-sm mb-4">
-                                Sign up for an account to book services, track jobs, and manage your requests easily.
-                            </p>
-                            <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-lg font-medium hover:bg-blue-700 transition-colors text-sm">
-                                <x-heroicon-o-user-plus class="w-4 h-4" />
-                                Sign Up Free
-                            </a>
-                        @endauth
-                    </div>
+                @php
+                    $steps = [
+                        ['icon' => 'chat-bubble-left-right', 'title' => 'Tell us what is wrong', 'text' => 'Send a request online in about a minute, or call or WhatsApp 999 6210.'],
+                        ['icon' => 'calendar-days', 'title' => 'We confirm your visit', 'text' => 'We call you to agree a time. The MVR 350 minimum visit charge is paid before the technician comes.'],
+                        ['icon' => 'check-badge', 'title' => 'Fixed, with a clear quote', 'text' => 'Extra parts or work are quoted first and done only after you approve.'],
+                    ];
+                @endphp
+                <ol class="grid gap-3 sm:grid-cols-3 sm:gap-6">
+                    @foreach($steps as $index => $step)
+                        <li class="flex gap-4 rounded-2xl border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800 sm:flex-col sm:p-6">
+                            <div class="relative flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white">
+                                <x-dynamic-component :component="'heroicon-o-' . $step['icon']" class="h-6 w-6" />
+                                <span class="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white text-[11px] font-bold text-blue-700 ring-2 ring-blue-600">{{ $index + 1 }}</span>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-900 dark:text-white">{{ $step['title'] }}</h3>
+                                <p class="mt-1 text-sm text-gray-600 dark:text-slate-400">{{ $step['text'] }}</p>
+                            </div>
+                        </li>
+                    @endforeach
+                </ol>
 
-                    {{-- Option 2: Quick Register Now --}}
-                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-gray-200 dark:border-slate-700 text-center">
-                        <div class="w-14 h-14 bg-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                            <x-heroicon-o-bolt class="w-7 h-7 text-white" />
-                        </div>
-                        @auth
-                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">View My Jobs</h3>
-                            <p class="text-gray-600 dark:text-slate-400 text-sm mb-4">
-                                Track updates, approve quotes, and keep an eye on all your active and completed requests.
-                            </p>
-                            <a href="{{ route('jobs.index') }}" class="inline-flex items-center justify-center gap-2 bg-purple-600 text-white px-5 py-2.5 rounded-lg font-medium hover:bg-purple-700 transition-colors text-sm">
-                                <x-heroicon-o-clipboard-document-list class="w-4 h-4" />
-                                View My Jobs
-                            </a>
-                        @else
-                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Create an Account</h3>
-                            <p class="text-gray-600 dark:text-slate-400 text-sm mb-4">
-                                Create your EasyFix account first so you can request services, track updates, and manage quotes in one place.
-                            </p>
-                            <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 bg-purple-600 text-white px-5 py-2.5 rounded-lg font-medium hover:bg-purple-700 transition-colors text-sm">
-                                <x-heroicon-o-calendar-days class="w-4 h-4" />
-                                Register Now
-                            </a>
-                        @endauth
-                    </div>
-
-                    {{-- Option 3: Call/WhatsApp --}}
-                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-gray-200 dark:border-slate-700 text-center">
-                        <div class="w-14 h-14 bg-green-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                            <x-heroicon-o-phone class="w-7 h-7 text-white" />
-                        </div>
-                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Call or WhatsApp</h3>
-                        <p class="text-gray-600 dark:text-slate-400 text-sm mb-4">
-                            Prefer to talk? Call us directly or send a WhatsApp message anytime.
-                        </p>
-                        <div class="flex flex-col gap-2">
-                            <a href="tel:+9609996210" class="inline-flex items-center justify-center gap-2 bg-gray-100 dark:bg-slate-700 text-gray-900 dark:text-white px-5 py-2.5 rounded-lg font-medium hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors text-sm">
-                                <x-heroicon-o-phone class="w-4 h-4" />
-                                999 6210
-                            </a>
-                            <a href="https://wa.me/9609996210" target="_blank" class="inline-flex items-center justify-center gap-2 bg-green-600 text-white px-5 py-2.5 rounded-lg font-medium hover:bg-green-700 transition-colors text-sm">
-                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-                                WhatsApp
-                            </a>
-                        </div>
-                    </div>
+                <div class="mt-6 grid grid-cols-2 gap-3 sm:mt-10 sm:flex sm:justify-center">
+                    <a href="{{ $bookHref }}" class="col-span-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700">
+                        <x-heroicon-o-wrench-screwdriver class="h-5 w-5" />
+                        Request a Service
+                    </a>
+                    <a href="tel:+9609996210" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white px-5 py-3 font-semibold text-gray-900 transition hover:bg-gray-50 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700">
+                        <x-heroicon-o-phone class="h-5 w-5" />
+                        999 6210
+                    </a>
+                    <a href="https://wa.me/9609996210" target="_blank" rel="noopener" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-3 font-semibold text-white transition hover:bg-green-700">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $whatsappIcon }}"/></svg>
+                        WhatsApp
+                    </a>
                 </div>
 
-                {{-- What happens next --}}
-                <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-gray-200 dark:border-slate-700 max-w-3xl mx-auto">
-                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 text-center">What Happens Next?</h3>
-                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8 text-sm text-gray-600 dark:text-slate-400">
-                        <div class="flex items-center gap-2">
-                            <span class="w-6 h-6 bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-xs font-bold">1</span>
-                            <span>We confirm your booking</span>
+                {{-- Get the app: shown only when the phone can install it --}}
+                <div data-install-app class="mt-6 hidden rounded-2xl border border-blue-200 bg-blue-50 p-4 dark:border-blue-500/30 dark:bg-blue-500/10 sm:mx-auto sm:max-w-2xl">
+                    <div class="flex items-center gap-4">
+                        <img src="/android-chrome-192x192.png" alt="" width="48" height="48" class="h-12 w-12 flex-shrink-0 rounded-xl">
+                        <div class="min-w-0 flex-1">
+                            <p class="font-semibold text-gray-900 dark:text-white">Get the EasyFix app</p>
+                            <p class="text-sm text-gray-600 dark:text-slate-300">Add it to your home screen for one-tap booking.</p>
                         </div>
-                        <x-heroicon-o-arrow-right class="w-4 h-4 text-gray-400 hidden sm:block" />
-                        <div class="flex items-center gap-2">
-                            <span class="w-6 h-6 bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-xs font-bold">2</span>
-                            <span>Technician arrives same day</span>
-                        </div>
-                        <x-heroicon-o-arrow-right class="w-4 h-4 text-gray-400 hidden sm:block" />
-                        <div class="flex items-center gap-2">
-                            <span class="w-6 h-6 bg-green-100 dark:bg-green-900/50 text-green-600 dark:text-green-400 rounded-full flex items-center justify-center text-xs font-bold">3</span>
-                            <span>Problem fixed!</span>
+                        <button type="button" class="flex-shrink-0 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Install</button>
+                    </div>
+                </div>
+                <div data-install-ios-hint class="mt-6 hidden rounded-2xl border border-blue-200 bg-blue-50 p-4 dark:border-blue-500/30 dark:bg-blue-500/10 sm:mx-auto sm:max-w-2xl">
+                    <div class="flex items-center gap-4">
+                        <img src="/apple-touch-icon.png" alt="" width="48" height="48" class="h-12 w-12 flex-shrink-0 rounded-xl">
+                        <div class="min-w-0 flex-1">
+                            <p class="font-semibold text-gray-900 dark:text-white">Get the EasyFix app</p>
+                            <p class="text-sm text-gray-600 dark:text-slate-300">In Safari, tap Share, then “Add to Home Screen”.</p>
                         </div>
                     </div>
                 </div>
@@ -504,62 +400,36 @@
         </section>
 
         {{-- WHY CHOOSE US --}}
-        <section id="pricing" class="py-16 sm:py-20 bg-white dark:bg-slate-950" aria-labelledby="why-heading">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center mb-12">
-                    <h2 id="why-heading" class="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white">
-                        Why Residents Choose Easy Fix
-                    </h2>
-                    <p class="mt-3 text-gray-600 dark:text-slate-400">
-                        Trusted by homes and offices across Malé City, Hulhumalé & Villingili.
-                    </p>
+        <section id="pricing" class="bg-white py-10 dark:bg-slate-950 sm:py-20" aria-labelledby="why-heading">
+            <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                <div class="mb-6 sm:mb-12 sm:text-center">
+                    <h2 id="why-heading" class="text-2xl font-bold text-gray-900 dark:text-white sm:text-4xl">Why residents choose EasyFix</h2>
+                    <p class="mt-2 text-sm text-gray-600 dark:text-slate-400 sm:mt-3 sm:text-base">Trusted by homes and offices across Malé City, Hulhumalé &amp; Villingili.</p>
                 </div>
 
-                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <div class="bg-gray-50 dark:bg-slate-900 rounded-2xl p-6 border border-gray-100 dark:border-slate-800">
-                        <div class="w-11 h-11 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center mb-4">
-                            <x-heroicon-o-user-group class="w-6 h-6 text-green-600 dark:text-green-400" />
+                @php
+                    $reasons = [
+                        ['icon' => 'user-group', 'tone' => 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400', 'title' => 'Trained Team', 'text' => 'Our own in-house technicians. People we trust and train.'],
+                        ['icon' => 'clock', 'tone' => 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400', 'title' => 'Same-Day Service', 'text' => 'Most jobs done the same day. Urgent AC or plumbing issue? We come fast.'],
+                        ['icon' => 'banknotes', 'tone' => 'bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400', 'title' => 'Clear Pricing', 'text' => 'We tell you the cost before starting. No surprise charges at the end.'],
+                        ['icon' => 'map-pin', 'tone' => 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400', 'title' => 'All of Greater Malé', 'text' => 'Malé City, Hulhumalé Phase 1 & 2, and Villingili. We know the area.'],
+                    ];
+                @endphp
+                <div class="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
+                    @foreach($reasons as $reason)
+                        <div class="rounded-2xl border border-gray-100 bg-gray-50 p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+                            <div class="mb-3 flex h-11 w-11 items-center justify-center rounded-xl {{ $reason['tone'] }} sm:mb-4">
+                                <x-dynamic-component :component="'heroicon-o-' . $reason['icon']" class="h-6 w-6" />
+                            </div>
+                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white sm:text-base">{{ $reason['title'] }}</h3>
+                            <p class="mt-1 text-xs text-gray-600 dark:text-slate-400 sm:mt-2 sm:text-sm">{{ $reason['text'] }}</p>
                         </div>
-                        <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Trained Team</h3>
-                        <p class="text-sm text-gray-600 dark:text-slate-400">
-                            Our own in-house technicians. Not random workers. People we trust and train.
-                        </p>
-                    </div>
-
-                    <div class="bg-gray-50 dark:bg-slate-900 rounded-2xl p-6 border border-gray-100 dark:border-slate-800">
-                        <div class="w-11 h-11 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center mb-4">
-                            <x-heroicon-o-clock class="w-6 h-6 text-blue-600 dark:text-blue-400" />
-                        </div>
-                        <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Same-Day Service</h3>
-                        <p class="text-sm text-gray-600 dark:text-slate-400">
-                            Most jobs done the same day. Urgent AC or plumbing issues? We come fast.
-                        </p>
-                    </div>
-
-                    <div class="bg-gray-50 dark:bg-slate-900 rounded-2xl p-6 border border-gray-100 dark:border-slate-800">
-                        <div class="w-11 h-11 bg-amber-100 dark:bg-amber-900/30 rounded-xl flex items-center justify-center mb-4">
-                            <x-heroicon-o-currency-dollar class="w-6 h-6 text-amber-600 dark:text-amber-400" />
-                        </div>
-                        <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Fair & Clear Pricing</h3>
-                        <p class="text-sm text-gray-600 dark:text-slate-400">
-                            We tell you the cost before starting. No surprise charges at the end.
-                        </p>
-                    </div>
-
-                    <div class="bg-gray-50 dark:bg-slate-900 rounded-2xl p-6 border border-gray-100 dark:border-slate-800">
-                        <div class="w-11 h-11 bg-purple-100 dark:bg-purple-900/30 rounded-xl flex items-center justify-center mb-4">
-                            <x-heroicon-o-map-pin class="w-6 h-6 text-purple-600 dark:text-purple-400" />
-                        </div>
-                        <h3 class="font-semibold text-gray-900 dark:text-white mb-2">All of Greater Malé</h3>
-                        <p class="text-sm text-gray-600 dark:text-slate-400">
-                            Malé City, Hulhumalé Phase 1 & 2, and Villingili. We know the area.
-                        </p>
-                    </div>
+                    @endforeach
                 </div>
             </div>
         </section>
 
-        <section class="py-16 sm:py-20 bg-gray-50 dark:bg-slate-900" aria-labelledby="projects-heading">
+        <section class="py-10 sm:py-20 bg-gray-50 dark:bg-slate-900" aria-labelledby="projects-heading">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="overflow-hidden rounded-[2rem] border border-gray-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
                     <div class="grid gap-8 px-6 py-10 sm:px-10 lg:grid-cols-[minmax(0,1.15fr)_auto] lg:items-center lg:gap-10 lg:px-12 lg:py-12">
@@ -568,7 +438,7 @@
                                 <x-heroicon-s-building-office-2 class="w-4 h-4" />
                                 B2B Project Support
                             </div>
-                            <h2 id="projects-heading" class="mt-5 text-3xl font-bold text-gray-900 dark:text-white sm:text-4xl">
+                            <h2 id="projects-heading" class="mt-5 text-2xl font-bold text-gray-900 dark:text-white sm:text-4xl">
                                 Have a project in Maldives?
                             </h2>
                             <p class="mt-4 max-w-3xl text-lg text-gray-600 dark:text-slate-400">
@@ -592,11 +462,11 @@
 
         {{-- LATEST FROM THE BLOG --}}
         @if($latestPosts->count())
-        <section class="py-16 sm:py-20 bg-gray-50 dark:bg-slate-900">
+        <section class="py-10 sm:py-20 bg-gray-50 dark:bg-slate-900">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex items-center justify-between mb-10">
                     <div>
-                        <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white">Latest from the Blog</h2>
+                        <h2 class="text-2xl sm:text-4xl font-bold text-gray-900 dark:text-white">Latest from the Blog</h2>
                         <p class="mt-3 text-gray-600 dark:text-slate-400">Tips, guides, and updates for your home.</p>
                     </div>
                     <a href="{{ route('blog.index') }}" class="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">
@@ -611,7 +481,7 @@
                     {{-- Image --}}
                     <div class="overflow-hidden bg-gray-100 dark:bg-slate-700 aspect-[16/9] md:aspect-auto md:h-full">
                         @if($latest->featured_image_url)
-                            <img src="{{ $latest->featured_image_url }}"
+                            <img src="{{ $latest->featured_image_url }}" loading="lazy" decoding="async"
                                  alt="{{ $latest->title }}"
                                  class="w-full h-full object-contain md:object-cover group-hover:scale-105 transition-transform duration-500">
                         @else
@@ -646,10 +516,10 @@
         @endif
 
         {{-- FAQ SECTION --}}
-        <section id="faq" class="py-16 sm:py-20 bg-gray-50 dark:bg-slate-900" aria-labelledby="faq-heading">
+        <section id="faq" class="py-10 sm:py-20 bg-gray-50 dark:bg-slate-900" aria-labelledby="faq-heading">
             <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center mb-12">
-                    <h2 id="faq-heading" class="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white">
+                    <h2 id="faq-heading" class="text-2xl sm:text-4xl font-bold text-gray-900 dark:text-white">
                         Frequently Asked Questions
                     </h2>
                     <p class="mt-3 text-gray-600 dark:text-slate-400">
@@ -680,33 +550,23 @@
         </section>
 
         {{-- CTA SECTION --}}
-        <section class="py-16 sm:py-20 bg-blue-600 dark:bg-blue-700" aria-labelledby="cta-heading">
-            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                <h2 id="cta-heading" class="text-3xl sm:text-4xl font-bold text-white mb-4">
-                    Need a Repair or Fix?
-                </h2>
-                <p class="text-blue-100 text-lg mb-8 max-w-xl mx-auto">
-                    Don't let small problems become big headaches. Call Easy Fix for same-day repairs across Greater Malé Area.
+        <section class="bg-blue-600 py-12 dark:bg-blue-700 sm:py-20" aria-labelledby="cta-heading">
+            <div class="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+                <h2 id="cta-heading" class="mb-3 text-2xl font-bold text-white sm:mb-4 sm:text-4xl">Need a repair or fix?</h2>
+                <p class="mx-auto mb-6 max-w-xl text-blue-100 sm:mb-8 sm:text-lg">
+                    Don't let small problems become big headaches. Book EasyFix for same-day repairs across the Greater Malé Area.
                 </p>
-
-                <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                    @auth
-                        <a href="{{ route('jobs.create') }}" class="inline-flex items-center justify-center gap-2 bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-300 px-8 py-4 rounded-xl font-semibold hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors">
-                            <x-heroicon-o-calendar-days class="w-5 h-5" />
-                            Register
-                        </a>
-                    @else
-                        <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-300 px-8 py-4 rounded-xl font-semibold hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors">
-                            <x-heroicon-o-calendar-days class="w-5 h-5" />
-                            Register
-                        </a>
-                    @endauth
-                    <a href="tel:+9609996210" class="inline-flex items-center justify-center gap-2 bg-blue-700 dark:bg-blue-800 text-white px-8 py-4 rounded-xl font-semibold hover:bg-blue-800 dark:hover:bg-blue-900 transition-colors border border-blue-500">
-                        <x-heroicon-o-phone class="w-5 h-5" />
-                        Call: 999 6210
+                <div class="grid grid-cols-2 gap-3 sm:flex sm:justify-center sm:gap-4">
+                    <a href="{{ $bookHref }}" class="col-span-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-8 py-3.5 font-semibold text-blue-700 transition hover:bg-blue-50">
+                        <x-heroicon-o-wrench-screwdriver class="h-5 w-5" />
+                        Request a Service
                     </a>
-                    <a href="https://wa.me/9609996210?text=Hi,%20I%20need%20a%20repair%20service" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 bg-green-600 text-white px-8 py-4 rounded-xl font-semibold hover:bg-green-700 transition-colors">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                    <a href="tel:+9609996210" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-blue-400 bg-blue-700 px-6 py-3.5 font-semibold text-white transition hover:bg-blue-800 dark:bg-blue-800">
+                        <x-heroicon-o-phone class="h-5 w-5" />
+                        <span class="sm:hidden">Call</span><span class="hidden sm:inline">Call 999 6210</span>
+                    </a>
+                    <a href="https://wa.me/9609996210?text=Hi,%20I%20need%20a%20repair%20service" target="_blank" rel="noopener" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-green-600 px-6 py-3.5 font-semibold text-white transition hover:bg-green-700">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $whatsappIcon }}"/></svg>
                         WhatsApp
                     </a>
                 </div>
@@ -724,7 +584,7 @@
                         <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
                             <x-heroicon-o-wrench-screwdriver class="w-4 h-4 text-white" />
                         </div>
-                        <span class="text-lg font-bold text-white">Easy Fix</span>
+                        <span class="text-lg font-bold text-white">EasyFix</span>
                     </div>
                     <p class="text-sm text-gray-500 dark:text-slate-400 mb-4">
                         Your trusted handyman service in Greater Malé Area, Maldives. Same-day home repairs.
@@ -788,43 +648,92 @@
 
             {{-- Bottom bar --}}
             <div class="pt-8 mt-8 border-t border-gray-800 dark:border-slate-700 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-500 dark:text-slate-400">
-                <p>&copy; {{ date('Y') }} Easy Fix by Micronet. All rights reserved.</p>
+                <p>&copy; {{ date('Y') }} EasyFix by Micronet. All rights reserved.</p>
                 <p>Handyman Services in Greater Malé Area, Maldives</p>
             </div>
         </div>
     </footer>
 
+    <x-mobile-tabbar />
+
     <script>
     (function() {
         const hero = document.getElementById('hero');
-        const glow = document.getElementById('hero-glow');
-        if (!hero || !glow) return;
+        if (!hero) return;
 
-        let targetX = 0, targetY = 0, currentX = 0, currentY = 0, raf;
+        const banners = @json($heroBanners);
+        const backgroundImage = document.getElementById('hero-background-image');
+        const mobileSource = document.getElementById('hero-source-mobile');
+        const badge = document.getElementById('hero-badge');
+        const heading = document.getElementById('hero-heading-text');
+        const copy = document.getElementById('hero-copy');
+        const dots = Array.from(document.querySelectorAll('.hero-dot'));
+        const isAuthenticated = {{ auth()->check() ? 'true' : 'false' }};
+        const isPhone = () => window.matchMedia('(max-width: 767px)').matches;
+        let activeSlide = 0;
+        let rotationTimer;
 
-        function animate() {
-            currentX += (targetX - currentX) * 0.08;
-            currentY += (targetY - currentY) * 0.08;
-            glow.style.left = currentX + 'px';
-            glow.style.top = currentY + 'px';
-            raf = requestAnimationFrame(animate);
+        function showSlide(index) {
+            activeSlide = (index + banners.length) % banners.length;
+            const banner = banners[activeSlide];
+            const nextImage = new Image();
+            nextImage.onload = function () {
+                if (mobileSource) mobileSource.srcset = banner.image_mobile;
+                if (backgroundImage) {
+                    backgroundImage.src = banner.image;
+                    backgroundImage.alt = banner.alt;
+                }
+            };
+            nextImage.src = isPhone() ? banner.image_mobile : banner.image;
+
+            if (badge) badge.textContent = banner.guest_badge;
+            if (heading) heading.textContent = isAuthenticated ? banner.auth_heading : banner.guest_heading;
+            if (copy) copy.innerHTML = isAuthenticated ? banner.auth_copy : banner.guest_copy;
+
+            dots.forEach((dot, dotIndex) => {
+                const selected = dotIndex === activeSlide;
+                const indicator = dot.querySelector('span');
+                indicator.classList.toggle('w-7', selected);
+                indicator.classList.toggle('bg-white', selected);
+                indicator.classList.toggle('w-2.5', !selected);
+                indicator.classList.toggle('bg-white/45', !selected);
+                dot.setAttribute('aria-pressed', selected ? 'true' : 'false');
+            });
         }
 
-        hero.addEventListener('mouseenter', function() {
-            glow.style.opacity = '1';
-            raf = requestAnimationFrame(animate);
-        });
+        function stopRotation() {
+            window.clearInterval(rotationTimer);
+            rotationTimer = undefined;
+        }
 
-        hero.addEventListener('mousemove', function(e) {
-            const rect = hero.getBoundingClientRect();
-            targetX = e.clientX - rect.left;
-            targetY = e.clientY - rect.top;
-        });
+        function startDesktopRotation() {
+            stopRotation();
+            if (!isPhone() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                rotationTimer = window.setInterval(() => showSlide(activeSlide + 1), 6500);
+            }
+        }
 
-        hero.addEventListener('mouseleave', function() {
-            glow.style.opacity = '0';
-            cancelAnimationFrame(raf);
-        });
+        document.getElementById('hero-previous')?.addEventListener('click', () => showSlide(activeSlide - 1));
+        document.getElementById('hero-next')?.addEventListener('click', () => showSlide(activeSlide + 1));
+        dots.forEach((dot) => dot.addEventListener('click', () => showSlide(Number(dot.dataset.slide))));
+        hero.addEventListener('mouseenter', stopRotation);
+        hero.addEventListener('mouseleave', startDesktopRotation);
+        hero.addEventListener('focusin', stopRotation);
+        hero.addEventListener('focusout', startDesktopRotation);
+        window.addEventListener('resize', startDesktopRotation, { passive: true });
+
+        let touchStartX = null;
+        hero.addEventListener('touchstart', (event) => {
+            touchStartX = event.changedTouches[0]?.clientX ?? null;
+        }, { passive: true });
+        hero.addEventListener('touchend', (event) => {
+            if (touchStartX === null) return;
+            const swipeDistance = event.changedTouches[0].clientX - touchStartX;
+            if (Math.abs(swipeDistance) > 50) showSlide(activeSlide + (swipeDistance < 0 ? 1 : -1));
+            touchStartX = null;
+        }, { passive: true });
+
+        startDesktopRotation();
     })();
     </script>
 </body>

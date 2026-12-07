@@ -47,7 +47,7 @@ class JobAttachmentController extends Controller
         }
 
         $mime = $disk->mimeType($path) ?? 'application/octet-stream';
-        $filename = $attachment->file_name ?: basename($path);
+        $filename = preg_replace('/[^A-Za-z0-9._ -]+/', '_', basename($attachment->file_name ?: $path)) ?: 'attachment';
 
         return response()->file($disk->path($path), [
             'Content-Type' => $mime,

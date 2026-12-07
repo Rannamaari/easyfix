@@ -12,6 +12,7 @@ use App\Models\ServiceCategory;
 use App\Services\SmsNotifier;
 use App\Services\TelegramNotifier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use App\Mail\JobConfirmation;
@@ -30,7 +31,7 @@ class CustomerJobController extends Controller
         return view('jobs.index', compact('jobs'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
         $bookingSettings = BookingSetting::current();
         $categories = ServiceCategory::with('services')
@@ -44,7 +45,15 @@ class CustomerJobController extends Controller
             ->latest()
             ->get();
 
-        return view('jobs.create', compact('categories', 'addresses', 'bookingSettings'));
+        // Links such as /jobs/request?category=plumbing open the form with that service already chosen.
+        $wanted = Str::lower((string) $request->query('category', ''));
+        $preselectedCategoryId = $wanted === '' ? null : $categories->first(
+            fn (ServiceCategory $category) => (string) $category->id === $wanted
+                || $category->slug === $wanted
+                || $category->illustrationName() === $wanted
+        )?->id;
+
+        return view('jobs.create', compact('categories', 'addresses', 'bookingSettings', 'preselectedCategoryId'));
     }
 
     public function store(StoreJobRequest $request, TelegramNotifier $telegramNotifier)
@@ -122,7 +131,14 @@ class CustomerJobController extends Controller
         ]);
 
         if ($user->email) {
-            Mail::to($user->email)->send(new JobConfirmation($job));
+            try {
+                Mail::to($user->email)->send(new JobConfirmation($job));
+            } catch (\Throwable $exception) {
+                Log::warning('Job confirmation email failed after request submission: ' . $exception->getMessage(), [
+                    'job_request_id' => $job->id,
+                    'customer_id' => $user->id,
+                ]);
+            }
         }
         $telegramNotifier->sendNewJobRequest($job);
         app(SmsNotifier::class)->sendRequestReceived($job->fresh(['customer']));
@@ -206,6 +222,6 @@ class CustomerJobController extends Controller
         $quote->reject();
         $jobRequest->updateStatus(JobStatus::Cancelled, 'Quote rejected by customer', auth()->id());
 
-        return back()->with('success', 'Quote rejected. We\'ll send you a revised quote.');
+        return back()->with('success', 'Quote rejected and this request has been closed. Call or WhatsApp us if you would like a revised quote.');
     }
 }

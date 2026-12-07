@@ -23,7 +23,7 @@ class CreateLocalAdminUser extends Command
         $email = env('DEV_ADMIN_EMAIL', 'admin@easyfix.local');
         $username = env('DEV_ADMIN_USERNAME', 'localadmin');
         $password = env('DEV_ADMIN_PASSWORD', 'Admin123!');
-        $phone = env('DEV_ADMIN_PHONE', '7770000');
+        $phone = env('DEV_ADMIN_PHONE', '7779493');
         $name = env('DEV_ADMIN_NAME', 'Local Admin');
 
         $user = User::query()->updateOrCreate(

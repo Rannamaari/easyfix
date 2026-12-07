@@ -17,7 +17,7 @@ class StoreJobRequest extends FormRequest
             'service_category_id' => ['required', 'exists:service_categories,id'],
             'service_id' => ['nullable', 'exists:services,id'],
             'specific_issue' => ['nullable', 'string', 'max:255'],
-            'description' => ['required', 'string', 'min:10', 'max:2000'],
+            'description' => ['required', 'string', 'min:5', 'max:2000'],
             'address_mode' => ['required', 'in:saved,new'],
             'address_id' => ['required_if:address_mode,saved', 'nullable', 'exists:user_addresses,id'],
             'new_address_label' => ['required_if:address_mode,new', 'in:home,work,other'],
@@ -37,7 +37,11 @@ class StoreJobRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'description.min' => 'Please provide at least 10 characters describing your issue.',
+            'service_category_id.required' => 'Please choose a service.',
+            'description.required' => 'Please tell us what the problem is.',
+            'description.min' => 'Please add a few more words about the problem.',
+            'address_id.required_if' => 'Please choose an address.',
+            'new_address.required_if' => 'Please enter the address for the visit.',
             'photos.max' => 'You can upload a maximum of 5 photos.',
             'photos.*.max' => 'Each photo must be under 10MB.',
             'urgent_service.boolean' => 'Please choose whether you need urgent support.',

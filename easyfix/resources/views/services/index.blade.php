@@ -21,9 +21,7 @@
         <div class="mx-auto mt-12 grid max-w-6xl gap-5 sm:grid-cols-2 lg:grid-cols-3">
             @foreach($services as $slug => $service)
                 <a href="{{ route('services.show', $slug) }}" class="group rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500/40">
-                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">
-                        <x-dynamic-component :component="'heroicon-o-' . $service['icon']" class="h-6 w-6" />
-                    </div>
+                    <x-service-icon :name="$slug" class="h-16 w-16" />
                     <h2 class="mt-5 text-xl font-bold text-gray-900 transition group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-300">{{ $service['name'] }}</h2>
                     <p class="mt-3 text-sm leading-6 text-gray-600 dark:text-slate-400">{{ $service['description'] }}</p>
                     <span class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-blue-600 dark:text-blue-300">Learn more <x-heroicon-o-arrow-right class="h-4 w-4 transition group-hover:translate-x-1" /></span>

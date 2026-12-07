@@ -5,17 +5,24 @@ namespace App\Http\Controllers;
 use App\Enums\JobStatus;
 use App\Models\JobRequest;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
 
-class ProviderJobController extends Controller
+class ProviderJobController extends Controller implements HasMiddleware
 {
-    public function __construct()
+    /**
+     * Only technician (provider) accounts may use these pages.
+     */
+    public static function middleware(): array
     {
-        $this->middleware(function ($request, $next) {
-            if (!$request->user()->isProvider()) {
-                abort(403, 'Access denied. Providers only.');
-            }
-            return $next($request);
-        });
+        return [
+            function (Request $request, \Closure $next) {
+                if (! $request->user()?->isProvider()) {
+                    abort(403, 'Access denied. Providers only.');
+                }
+
+                return $next($request);
+            },
+        ];
     }
 
     public function index(Request $request)
@@ -53,7 +60,7 @@ class ProviderJobController extends Controller
         return view('provider.index', compact('activeJobs', 'completedJobs', 'stats'));
     }
 
-    public function show(JobRequest $jobRequest)
+    public function show(Request $request, JobRequest $jobRequest)
     {
         $this->authorizeProvider($jobRequest);
 

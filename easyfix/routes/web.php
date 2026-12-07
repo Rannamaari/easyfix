@@ -113,11 +113,18 @@ Route::get('/faq', function () {
 
 Route::prefix('professionals')->name('professionals.')->group(function () {
     Route::get('/apply', [ProfessionalApplicationController::class, 'create'])->name('create');
-    Route::post('/apply', [ProfessionalApplicationController::class, 'store'])->name('store');
+    Route::post('/apply', [ProfessionalApplicationController::class, 'store'])->name('store')->middleware('throttle:5,60');
 });
 
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    $user = request()->user();
+
+    return view('dashboard', [
+        'categories' => \App\Models\ServiceCategory::active()->ordered()->get(),
+        'recentJobs' => $user->isCustomer()
+            ? $user->jobRequestsAsCustomer()->with('category')->latest()->take(3)->get()
+            : collect(),
+    ]);
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
@@ -163,8 +170,6 @@ Route::middleware(['auth', 'verified'])->prefix('provider')->name('provider.')->
 Route::prefix('request')->name('guest.')->group(function () {
     Route::get('/', [GuestJobController::class, 'create'])->name('create');
     Route::post('/', [GuestJobController::class, 'store'])->name('store')->middleware('throttle:request-store');
-    Route::get('/register', [GuestJobController::class, 'showRegister'])->name('register');
-    Route::post('/register', [GuestJobController::class, 'storeRegister'])->name('register.store');
 });
 
 Route::prefix('track')->name('track.')->group(function () {
