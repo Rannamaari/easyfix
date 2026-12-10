@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\BookingSetting;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use Illuminate\Http\JsonResponse;
@@ -21,6 +22,10 @@ class ServiceController extends Controller
             ->get();
 
         return response()->json([
+            // Shown next to the "urgent" switch, the same amount the website shows.
+            'booking' => [
+                'urgent_surcharge' => (float) BookingSetting::current()->urgent_surcharge_amount,
+            ],
             'data' => $categories->map(fn (ServiceCategory $category) => [
                 'id' => $category->id,
                 'name' => $category->name,

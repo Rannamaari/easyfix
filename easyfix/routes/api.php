@@ -31,5 +31,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/requests', [RequestController::class, 'store'])->middleware('throttle:request-store');
         Route::get('/requests/{jobRequest}', [RequestController::class, 'show'])->whereNumber('jobRequest');
         Route::post('/requests/{jobRequest}/update-requests', [RequestController::class, 'requestUpdate'])->whereNumber('jobRequest');
+        Route::post('/requests/{jobRequest}/quote/approve', [RequestController::class, 'approveQuote'])->whereNumber('jobRequest');
+        Route::post('/requests/{jobRequest}/quote/reject', [RequestController::class, 'rejectQuote'])->whereNumber('jobRequest');
     });
 });

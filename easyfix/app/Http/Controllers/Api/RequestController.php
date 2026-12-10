@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\JobStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreJobRequest;
 use App\Http\Resources\JobRequestResource;
 use App\Models\JobRequest;
 use App\Services\JobRequestCreator;
+use App\Services\SmsNotifier;
 use App\Services\TelegramNotifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -77,6 +79,47 @@ class RequestController extends Controller
         return response()->json([
             'message' => 'Update asked. We will reply soon.',
         ], 201);
+    }
+
+    /**
+     * Accept the quote. Same steps as the website: the job moves to "approved",
+     * the team is told on Telegram and the customer gets the payment details by SMS.
+     */
+    public function approveQuote(Request $request, JobRequest $jobRequest): JsonResponse
+    {
+        $this->ownedBy($request, $jobRequest);
+
+        $quote = $jobRequest->latestQuote;
+
+        if (! $quote || $quote->status !== 'sent') {
+            return response()->json(['message' => 'There is no quote waiting for your answer.'], 409);
+        }
+
+        $quote->approve();
+        $jobRequest->updateStatus(JobStatus::Approved, 'Quote approved by customer', $request->user()->id);
+        app(TelegramNotifier::class)->sendQuoteApproved($jobRequest->fresh(['customer', 'latestQuote', 'category', 'service']));
+        app(SmsNotifier::class)->sendQuoteApprovedPaymentDetails($jobRequest->fresh(['customer']), $quote->fresh());
+
+        return (new JobRequestResource($this->detail($jobRequest->fresh())))->response();
+    }
+
+    /**
+     * Decline the quote. As on the website, this closes the request.
+     */
+    public function rejectQuote(Request $request, JobRequest $jobRequest): JsonResponse
+    {
+        $this->ownedBy($request, $jobRequest);
+
+        $quote = $jobRequest->latestQuote;
+
+        if (! $quote || $quote->status !== 'sent') {
+            return response()->json(['message' => 'There is no quote waiting for your answer.'], 409);
+        }
+
+        $quote->reject();
+        $jobRequest->updateStatus(JobStatus::Cancelled, 'Quote rejected by customer', $request->user()->id);
+
+        return (new JobRequestResource($this->detail($jobRequest->fresh())))->response();
     }
 
     private function ownedBy(Request $request, JobRequest $jobRequest): void

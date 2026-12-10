@@ -25,6 +25,7 @@ and admin accounts cannot log in by code.
 ## Services
 
 `GET /services` (no login needed): categories in website order, each with `icon` and its `services`.
+Also `booking.urgent_surcharge`, the extra charge for an urgent visit.
 
 ## Addresses (signed in)
 
@@ -38,6 +39,8 @@ and admin accounts cannot log in by code.
 | `POST /requests` | Send a request. Same fields as the website form (below) |
 | `GET /requests/{id}` | One request with its history, quote and update requests |
 | `POST /requests/{id}/update-requests` | "Ask for an update". Optional `message`. 409 if one is already open |
+| `POST /requests/{id}/quote/approve` | Accept the quote that is waiting. 409 if there is none |
+| `POST /requests/{id}/quote/reject` | Decline the quote. This closes the request, as on the website |
 
 Fields for `POST /requests`: `service_category_id`, optional `service_id`, `description`,
 `address_mode` (`saved` with `address_id`, or `new` with `new_address_label` and `new_address`),
