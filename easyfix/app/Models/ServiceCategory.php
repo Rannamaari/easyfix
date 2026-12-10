@@ -59,7 +59,7 @@ class ServiceCategory extends Model
         $map = [
             'washing-machine-repair' => ['wash', 'laundry'],
             'oven-repair' => ['oven', 'cooker', 'stove'],
-            'ac-repair' => ['ac-', ' ac', 'a/c', 'air con', 'aircon', 'cooling'],
+            'ac-repair' => ['ac-', ' ac', 'a/c', 'air con', 'air-con', 'aircon', 'cooling'],
             'appliance-repair' => ['appliance', 'fridge', 'refrigerator', 'microwave'],
             'electrical' => ['electric'],
             'plumbing' => ['plumb'],
