@@ -28,6 +28,14 @@
         $stepNames = ['Service', 'Problem', 'Address', 'Time', 'Confirm'];
     @endphp
 
+    <style>
+        /* Selected states. Written as plain CSS so the white / dark base colours can never win over them. */
+        .service-chip[aria-pressed="true"] { background-color: #2563eb !important; border-color: #2563eb !important; color: #ffffff !important; }
+        .category-card[aria-pressed="true"] { border-color: #2563eb !important; background-color: #eff6ff !important; }
+        .dark .category-card[aria-pressed="true"] { border-color: #3b82f6 !important; background-color: rgba(59, 130, 246, 0.15) !important; }
+        .service-chip, .category-card { -webkit-tap-highlight-color: transparent; }
+    </style>
+
     <div class="pb-28 pt-4 sm:pt-8">
         <div class="mx-auto max-w-xl px-4 sm:px-6">
 
@@ -292,7 +300,6 @@
         const preferredSlot = document.getElementById('preferred_time_slot');
         const urgentCheckbox = document.getElementById('urgent_service');
         const whenRadios = Array.from(document.querySelectorAll('input[name="when_choice"]'));
-        const chipOn = ['bg-blue-600', 'text-white', 'border-blue-600'];
         let chosenServiceName = '';
 
         // ----- step 1: service -----
@@ -303,15 +310,16 @@
             services.forEach((service) => {
                 const chip = document.createElement('button');
                 chip.type = 'button';
-                chip.className = 'service-chip rounded-full border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200';
+                chip.className = 'service-chip rounded-full border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition active:scale-95 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200';
                 chip.textContent = service.name;
-                if (String(serviceIdInput.value) === String(service.id)) { chip.classList.add(...chipOn); chosenServiceName = service.name; }
+                chip.setAttribute('aria-pressed', 'false');
+                if (String(serviceIdInput.value) === String(service.id)) { chip.setAttribute('aria-pressed', 'true'); chosenServiceName = service.name; }
                 chip.addEventListener('click', () => {
                     const alreadyOn = String(serviceIdInput.value) === String(service.id);
-                    serviceChips.querySelectorAll('.service-chip').forEach((other) => other.classList.remove(...chipOn));
+                    serviceChips.querySelectorAll('.service-chip').forEach((other) => other.setAttribute('aria-pressed', 'false'));
                     serviceIdInput.value = alreadyOn ? '' : service.id;
                     chosenServiceName = alreadyOn ? '' : service.name;
-                    if (!alreadyOn) chip.classList.add(...chipOn);
+                    if (!alreadyOn) chip.setAttribute('aria-pressed', 'true');
                     syncProblemStep();
                     clearError();
                 });
@@ -327,11 +335,9 @@
 
         function selectCategory(card, keepSelected) {
             categoryCards.forEach((other) => {
-                other.classList.remove('border-blue-600', 'bg-blue-50', 'dark:bg-blue-500/10');
                 other.setAttribute('aria-pressed', 'false');
                 other.querySelector('.category-check').classList.replace('flex', 'hidden');
             });
-            card.classList.add('border-blue-600', 'bg-blue-50', 'dark:bg-blue-500/10');
             card.setAttribute('aria-pressed', 'true');
             card.querySelector('.category-check').classList.replace('hidden', 'flex');
             categoryInput.value = card.dataset.categoryId;
