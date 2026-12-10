@@ -79,7 +79,7 @@ class RegisteredUserController extends Controller
 
         if ($this->isAdminPhone($localPhone)) {
             return redirect()->route('login.password')->withErrors([
-                'login' => 'Please sign in with your password for this account.',
+                'login' => 'This account logs in with a password. Please enter it below.',
             ]);
         }
 
@@ -153,7 +153,7 @@ class RegisteredUserController extends Controller
 
         if (User::query()->where('email', $email)->where('role', 'admin')->exists()) {
             return redirect()->route('login.password')->withErrors([
-                'login' => 'Please sign in with your password for this account.',
+                'login' => 'This account logs in with a password. Please enter it below.',
             ]);
         }
 
@@ -401,7 +401,7 @@ class RegisteredUserController extends Controller
             $signupVerification->delete();
 
             return redirect()->route('login.password')->withErrors([
-                'login' => 'Please sign in with your password for this account.',
+                'login' => 'This account logs in with a password. Please enter it below.',
             ]);
         }
 

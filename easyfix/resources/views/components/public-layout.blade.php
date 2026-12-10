@@ -17,7 +17,7 @@
         <x-adsense-verification />
         <x-local-business-schema />
 
-        <title>{{ $title ?? config('app.name', 'EasyFix') }}</title>
+        <title>{{ $title ?? 'EasyFix' }}</title>
 
         <!-- Favicons -->
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -53,7 +53,7 @@
             </main>
 
             <footer class="py-8 text-center text-sm text-gray-500 dark:text-slate-400">
-                &copy; {{ date('Y') }} {{ config('app.name', 'EasyFix') }}. All rights reserved.
+                &copy; {{ date('Y') }} EasyFix by Micronet. All rights reserved.
             </footer>
         </div>
         <x-mobile-tabbar />

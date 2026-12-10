@@ -1,6 +1,6 @@
 <x-public-layout :wide="true">
     <x-slot name="title">
-        Verify Code - {{ config('app.name') }}
+        Enter Code - EasyFix
     </x-slot>
 
     @php
@@ -27,7 +27,7 @@
                 <div class="mt-8 space-y-4">
                     <div class="flex items-center gap-3 text-sm font-medium text-gray-700 dark:text-slate-200 sm:text-base">
                         <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300">✓</span>
-                        <span>Fast code verification</span>
+                        <span>One code, no password needed</span>
                     </div>
                     <div class="flex items-center gap-3 text-sm font-medium text-gray-700 dark:text-slate-200 sm:text-base">
                         <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300">✓</span>
@@ -35,7 +35,7 @@
                     </div>
                     <div class="flex items-center gap-3 text-sm font-medium text-gray-700 dark:text-slate-200 sm:text-base">
                         <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300">✓</span>
-                        <span>Trusted updates from EasyFix</span>
+                        <span>Updates on every request</span>
                     </div>
                 </div>
             </div>
@@ -43,7 +43,7 @@
             <div class="w-full max-w-xl md:justify-self-end">
                 <div class="rounded-[2rem] border border-gray-200 bg-white p-6 shadow-xl shadow-slate-200/60 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/20 sm:p-8">
                     <h2 class="text-2xl font-semibold text-gray-900 dark:text-white sm:text-3xl">
-                        {{ $viaEmail ? 'Check your email' : 'Verify your phone number' }}
+                        {{ $viaEmail ? 'Check your email' : 'Enter the code we sent you' }}
                     </h2>
                     <p class="mt-3 text-sm leading-7 text-gray-600 dark:text-slate-300 sm:text-base">
                         Enter the 6-digit code sent to <span class="break-all font-semibold text-gray-900 dark:text-white">{{ $destination }}</span>.@if($viaEmail) It can take a minute; check spam too.@endif
@@ -80,7 +80,7 @@
                             type="submit"
                             class="inline-flex w-full items-center justify-center rounded-2xl bg-slate-900 px-6 py-4 text-sm font-semibold uppercase tracking-[0.22em] text-white transition hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500"
                         >
-                            {{ $isLogin ? 'Verify & Log In' : 'Verify & Continue' }}
+                            {{ $isLogin ? 'Log In' : 'Continue' }}
                         </button>
                     </form>
 
@@ -88,7 +88,7 @@
                         <form method="POST" action="{{ route('register.verify.resend', $signupVerification) }}">
                             @csrf
                             <button type="submit" class="font-semibold text-blue-600 hover:underline dark:text-blue-400">
-                                Resend code
+                                Send a new code
                             </button>
                         </form>
 

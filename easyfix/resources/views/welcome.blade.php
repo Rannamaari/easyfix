@@ -175,18 +175,20 @@
             $bookHref = auth()->check() ? route('jobs.create') : route('register');
             $whatsappIcon = 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z';
         @endphp
-        <section id="hero" class="relative isolate overflow-hidden bg-slate-950" aria-labelledby="hero-heading">
-            <picture class="absolute inset-0 -z-10">
-                <source id="hero-source-mobile" media="(max-width: 767px)" srcset="{{ $selectedHeroBanner['image_mobile'] }}">
-                <img
-                    id="hero-background-image"
-                    src="{{ $selectedHeroBanner['image'] }}"
-                    alt="{{ $selectedHeroBanner['alt'] }}"
-                    width="1600" height="616"
-                    fetchpriority="high"
-                    class="h-full w-full object-cover object-center"
-                >
-            </picture>
+        <section id="hero" class="relative isolate overflow-hidden bg-slate-950" aria-labelledby="hero-heading" aria-roledescription="carousel">
+            {{-- Background photos: all stacked in the same place and cross-faded, so nothing moves when the banner changes --}}
+            @foreach($heroBanners as $index => $banner)
+                <picture class="hero-bg absolute inset-0 -z-10 transition-opacity duration-700 ease-in-out {{ $index === 0 ? 'opacity-100' : 'opacity-0' }}" data-slide="{{ $index }}">
+                    @if($index === 0)
+                        <source media="(max-width: 767px)" srcset="{{ $banner['image_mobile'] }}">
+                        <img src="{{ $banner['image'] }}" alt="{{ $banner['alt'] }}" width="1600" height="800" fetchpriority="high" class="h-full w-full object-cover object-center">
+                    @else
+                        {{-- Loaded after the page is ready, so the first view stays fast --}}
+                        <source media="(max-width: 767px)" data-srcset="{{ $banner['image_mobile'] }}">
+                        <img data-src="{{ $banner['image'] }}" alt="" width="1600" height="800" class="h-full w-full object-cover object-center">
+                    @endif
+                </picture>
+            @endforeach
             {{-- Darkening layers keep the text readable over the photo --}}
             <div class="absolute inset-0 -z-10 bg-gradient-to-b from-slate-950/85 via-slate-950/80 to-slate-950/95 md:bg-none"></div>
             <div class="absolute inset-0 -z-10 hidden md:block bg-[linear-gradient(90deg,rgba(2,6,23,0.88)_0%,rgba(2,6,23,0.66)_42%,rgba(2,6,23,0.2)_72%,rgba(2,6,23,0.45)_100%)]"></div>
@@ -198,20 +200,29 @@
                             <x-heroicon-s-hand-raised class="h-4 w-4" />
                             <span>Welcome back, {{ \Illuminate\Support\Str::of(auth()->user()->name)->before(' ') }}</span>
                         </div>
-                    @else
-                        <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-300/30 bg-blue-500/15 px-3 py-1.5 text-xs font-medium text-blue-50 sm:mb-6 sm:text-sm">
-                            <x-heroicon-s-map-pin class="h-4 w-4" />
-                            <span id="hero-badge">{{ $selectedHeroBanner['guest_badge'] }}</span>
-                        </div>
                     @endauth
 
-                    <h1 id="hero-heading" class="text-[2rem] font-bold leading-[1.15] text-white sm:text-5xl lg:text-6xl">
-                        <span id="hero-heading-text">{{ auth()->check() ? $selectedHeroBanner['auth_heading'] : $selectedHeroBanner['guest_heading'] }}</span>
-                    </h1>
+                    {{-- Every banner's text sits in the same grid cell, so the hero is always as tall as the longest one and never jumps --}}
+                    <div class="grid">
+                        @foreach($heroBanners as $index => $banner)
+                            <div class="hero-slide col-start-1 row-start-1 transition-opacity duration-500 ease-in-out {{ $index === 0 ? 'opacity-100' : 'invisible opacity-0' }}" data-slide="{{ $index }}" @if($index !== 0) aria-hidden="true" @endif>
+                                @guest
+                                    <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-300/30 bg-blue-500/15 px-3 py-1.5 text-xs font-medium text-blue-50 sm:mb-6 sm:text-sm">
+                                        <x-heroicon-s-map-pin class="h-4 w-4" />
+                                        <span>{{ $banner['guest_badge'] }}</span>
+                                    </div>
+                                @endguest
 
-                    <p class="mt-4 max-w-xl text-base text-slate-100 sm:mt-6 sm:text-xl">
-                        <span id="hero-copy">{!! auth()->check() ? $selectedHeroBanner['auth_copy'] : $selectedHeroBanner['guest_copy'] !!}</span>
-                    </p>
+                                <{{ $index === 0 ? 'h1' : 'p' }} @if($index === 0) id="hero-heading" @endif class="text-[2rem] font-bold leading-[1.15] text-white sm:text-5xl lg:text-6xl">
+                                    {{ auth()->check() ? $banner['auth_heading'] : $banner['guest_heading'] }}
+                                </{{ $index === 0 ? 'h1' : 'p' }}>
+
+                                <p class="mt-4 max-w-xl text-base text-slate-100 sm:mt-6 sm:text-xl">
+                                    {!! auth()->check() ? $banner['auth_copy'] : $banner['guest_copy'] !!}
+                                </p>
+                            </div>
+                        @endforeach
+                    </div>
 
                     <div class="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:flex sm:flex-wrap">
                         <a href="{{ $bookHref }}" class="col-span-2 inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-2xl bg-blue-600 px-6 py-3.5 text-base font-semibold text-white shadow-lg shadow-blue-950/40 transition hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
@@ -221,7 +232,7 @@
                         @auth
                             <a href="{{ route('jobs.index') }}" class="inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3.5 text-sm font-semibold text-slate-900 shadow-lg shadow-slate-950/20 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:text-base">
                                 <x-heroicon-o-clipboard-document-list class="h-5 w-5" />
-                                My Jobs
+                                My Requests
                             </a>
                         @else
                             <a href="https://wa.me/9609996210?text=Hi,%20I%20need%20a%20repair%20service" target="_blank" rel="noopener" class="inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-2xl bg-green-600 px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-slate-950/20 transition hover:bg-green-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-300 sm:text-base">
@@ -661,37 +672,42 @@
         const hero = document.getElementById('hero');
         if (!hero) return;
 
-        const banners = @json($heroBanners);
-        const backgroundImage = document.getElementById('hero-background-image');
-        const mobileSource = document.getElementById('hero-source-mobile');
-        const badge = document.getElementById('hero-badge');
-        const heading = document.getElementById('hero-heading-text');
-        const copy = document.getElementById('hero-copy');
-        const dots = Array.from(document.querySelectorAll('.hero-dot'));
-        const isAuthenticated = {{ auth()->check() ? 'true' : 'false' }};
+        const backgrounds = Array.from(hero.querySelectorAll('.hero-bg'));
+        const slides = Array.from(hero.querySelectorAll('.hero-slide'));
+        const dots = Array.from(hero.querySelectorAll('.hero-dot'));
+        const total = slides.length;
         const isPhone = () => window.matchMedia('(max-width: 767px)').matches;
         let activeSlide = 0;
         let rotationTimer;
 
+        // Fetch a banner photo the first time it is needed (the first one loads with the page).
+        function loadBackground(index) {
+            const picture = backgrounds[index];
+            if (!picture) return;
+            const source = picture.querySelector('source[data-srcset]');
+            const image = picture.querySelector('img[data-src]');
+            if (source) { source.srcset = source.dataset.srcset; source.removeAttribute('data-srcset'); }
+            if (image) { image.src = image.dataset.src; image.removeAttribute('data-src'); }
+        }
+
         function showSlide(index) {
-            activeSlide = (index + banners.length) % banners.length;
-            const banner = banners[activeSlide];
-            const nextImage = new Image();
-            nextImage.onload = function () {
-                if (mobileSource) mobileSource.srcset = banner.image_mobile;
-                if (backgroundImage) {
-                    backgroundImage.src = banner.image;
-                    backgroundImage.alt = banner.alt;
-                }
-            };
-            nextImage.src = isPhone() ? banner.image_mobile : banner.image;
+            activeSlide = (index + total) % total;
+            loadBackground(activeSlide);
+            loadBackground((activeSlide + 1) % total);
 
-            if (badge) badge.textContent = banner.guest_badge;
-            if (heading) heading.textContent = isAuthenticated ? banner.auth_heading : banner.guest_heading;
-            if (copy) copy.innerHTML = isAuthenticated ? banner.auth_copy : banner.guest_copy;
-
-            dots.forEach((dot, dotIndex) => {
-                const selected = dotIndex === activeSlide;
+            backgrounds.forEach((picture, i) => {
+                picture.classList.toggle('opacity-100', i === activeSlide);
+                picture.classList.toggle('opacity-0', i !== activeSlide);
+            });
+            slides.forEach((slide, i) => {
+                const on = i === activeSlide;
+                slide.classList.toggle('opacity-100', on);
+                slide.classList.toggle('opacity-0', !on);
+                slide.classList.toggle('invisible', !on);
+                if (on) slide.removeAttribute('aria-hidden'); else slide.setAttribute('aria-hidden', 'true');
+            });
+            dots.forEach((dot, i) => {
+                const selected = i === activeSlide;
                 const indicator = dot.querySelector('span');
                 indicator.classList.toggle('w-7', selected);
                 indicator.classList.toggle('bg-white', selected);
@@ -733,6 +749,8 @@
             touchStartX = null;
         }, { passive: true });
 
+        // Get the second photo ready once the page has finished loading, then start rotating.
+        window.addEventListener('load', () => loadBackground(1));
         startDesktopRotation();
     })();
     </script>

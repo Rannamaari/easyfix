@@ -18,7 +18,7 @@
 
         <x-adsense-verification />
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>EasyFix</title>
 
         <!-- Favicons -->
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
