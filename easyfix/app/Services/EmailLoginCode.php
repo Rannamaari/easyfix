@@ -45,7 +45,19 @@ class EmailLoginCode
         RateLimiter::hit($this->globalKey(), 86400);
 
         $mailer = config('services.otp_email.mailer')
-            ?: (config('mail.mailers.brevo.password') ? 'brevo' : config('mail.default'));
+            ?: (config('mail.mailers.brevo.password') ? 'brevo' : null);
+
+        if (! $mailer) {
+            // On a developer machine the default mailer (usually the log) is fine. On the live site,
+            // never pretend a code was sent when Brevo has not been connected.
+            if (! app()->environment('local', 'testing')) {
+                Log::error('EasyFix email code not sent: BREVO_SMTP_KEY is missing from .env.');
+
+                return false;
+            }
+
+            $mailer = config('mail.default');
+        }
 
         try {
             Mail::mailer($mailer)->to($email)->send(new LoginCode($code));

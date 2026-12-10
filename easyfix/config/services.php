@@ -43,7 +43,8 @@ return [
     'otp_email' => [
         // Mailer for login codes. Empty = Brevo when BREVO_SMTP_KEY is set, otherwise the default mailer.
         'mailer' => env('OTP_EMAIL_MAILER'),
-        'from_address' => env('OTP_EMAIL_FROM_ADDRESS', 'noreply@easyfix.mv'),
+        // Must be a sender that is verified in Brevo.
+        'from_address' => env('OTP_EMAIL_FROM_ADDRESS', 'hi@easyfix.mv'),
         'from_name' => env('OTP_EMAIL_FROM_NAME', 'EasyFix'),
         // Brevo's free plan allows 300 emails a day; stay under it.
         'daily_cap' => (int) env('OTP_EMAIL_DAILY_CAP', 250),
