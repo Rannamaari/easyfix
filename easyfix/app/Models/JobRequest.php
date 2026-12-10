@@ -275,7 +275,11 @@ class JobRequest extends Model
             return;
         }
 
-        Mail::to($email)->send(new JobStatusChanged($this, $status, $note));
+        try {
+            Mail::to($email)->send(new JobStatusChanged($this, $status, $note));
+        } catch (\Throwable $exception) {
+            \Illuminate\Support\Facades\Log::warning('Job status email failed: ' . $exception->getMessage(), ['job_request_id' => $this->id]);
+        }
     }
 
     // === Scopes ===

@@ -143,7 +143,7 @@ class CustomerJobController extends Controller
         $telegramNotifier->sendNewJobRequest($job);
         app(SmsNotifier::class)->sendRequestReceived($job->fresh(['customer']));
 
-        $message = 'Your job request has been submitted. Our team will call you shortly to confirm the next step.';
+        $message = 'Your job request has been submitted. Our team will contact you shortly to confirm the next step.';
         if ($request->hasFile('photos')) {
             $message .= ' Photos uploaded, processing...';
         }

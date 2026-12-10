@@ -187,7 +187,7 @@
                 {{-- STEP 4: time --}}
                 <section data-step="4" class="wizard-step hidden">
                     <h1 class="{{ $stepTitle }}" tabindex="-1">When do you need it?</h1>
-                    <p class="{{ $stepHint }}">We will call you to confirm the time.</p>
+                    <p class="{{ $stepHint }}">We will contact you to confirm the time.</p>
 
                     <div id="when-pills" class="mt-5 grid grid-cols-2 gap-2">
                         @foreach(['asap' => ['As soon as possible', 'bolt'], 'today' => ['Today', 'sun'], 'tomorrow' => ['Tomorrow', 'calendar'], 'pick' => ['Pick a date', 'calendar-days']] as $value => [$text, $icon])
@@ -425,12 +425,12 @@
 
             let help = '';
             if (urgent) {
-                help = 'Marked urgent: we will call you straight away.';
+                help = 'Marked urgent: we will contact you straight away.';
             } else if (wantsDate) {
                 slotsLeftToday = refreshSlots();
                 const day = preferredDate.value ? new Date(preferredDate.value + 'T12:00:00').getDay() : null;
                 if (!slotsLeftToday) help = 'No time slots are left today. Choose tomorrow, or mark the request urgent.';
-                else if (day === 5) help = 'We are closed on Fridays. We will call you to arrange the nearest working day.';
+                else if (day === 5) help = 'We are closed on Fridays. We will contact you to arrange the nearest working day.';
             }
             whenHelp.textContent = help;
         }

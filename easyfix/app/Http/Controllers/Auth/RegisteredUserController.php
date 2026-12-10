@@ -514,20 +514,20 @@ class RegisteredUserController extends Controller
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z0-9_]+$/', 'unique:' . User::class . ',username'],
-            'phone' => ['required', 'string', 'max:30', 'regex:/^\+?[0-9][0-9\s-]{6,18}$/'],
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9][0-9\s-]{6,18}$/'],
             'address_type' => ['required', 'string', 'in:home,work,other'],
             'address_line1' => ['required', 'string', 'max:255'],
             'address_line2' => ['nullable', 'string', 'max:255'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'terms' => ['accepted'],
         ], [
-            'phone.required' => 'Please add a phone number so our team can call you about your request.',
             'phone.regex' => 'Enter a valid phone number, for example 777 1234.',
         ]);
 
-        $phone = $this->normalizeContactPhone($request->string('phone')->value());
+        // The phone number is optional here: people who sign up by email can be reached by email alone.
+        $phone = $request->filled('phone') ? $this->normalizeContactPhone($request->string('phone')->value()) : null;
 
-        if (User::query()->where('phone', $phone)->exists()) {
+        if ($phone && User::query()->where('phone', $phone)->exists()) {
             return back()->withErrors([
                 'phone' => 'This number already has an EasyFix account. Log in with that phone number instead.',
             ])->withInput($request->except('password', 'password_confirmation'));

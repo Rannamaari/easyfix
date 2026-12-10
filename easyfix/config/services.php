@@ -43,6 +43,8 @@ return [
     'brevo' => [
         // Brevo API key (starts with xkeysib-). When set, login codes are sent through Brevo's web API.
         'api_key' => env('BREVO_API_KEY'),
+        // With the key set, all of the site's emails go through Brevo. Set MAIL_VIA_BREVO=false to keep the old mailer for everything except login codes.
+        'use_for_all_mail' => (bool) env('MAIL_VIA_BREVO', true),
     ],
 
     'otp_email' => [

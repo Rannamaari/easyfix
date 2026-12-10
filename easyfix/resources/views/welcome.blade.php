@@ -353,7 +353,7 @@
                 @php
                     $steps = [
                         ['icon' => 'chat-bubble-left-right', 'title' => 'Tell us what is wrong', 'text' => 'Send a request online in about a minute, or call or WhatsApp 999 6210.'],
-                        ['icon' => 'calendar-days', 'title' => 'We confirm your visit', 'text' => 'We call you to agree a time. The MVR 350 minimum visit charge is paid before the technician comes.'],
+                        ['icon' => 'calendar-days', 'title' => 'We confirm your visit', 'text' => 'We contact you to agree a time. The MVR 350 minimum visit charge is paid before the technician comes.'],
                         ['icon' => 'check-badge', 'title' => 'Fixed, with a clear quote', 'text' => 'Extra parts or work are quoted first and done only after you approve.'],
                     ];
                 @endphp

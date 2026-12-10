@@ -58,7 +58,7 @@ enum JobStatus: string
     public function customerMessage(): string
     {
         return match ($this) {
-            self::Requested => 'We have your request and will call you shortly to confirm.',
+            self::Requested => 'We have your request and will contact you shortly to confirm.',
             self::UnderReview => 'Our team is reviewing your request.',
             self::VisitChargeRequired => 'Please pay the visit charge so we can schedule your technician.',
             self::VisitChargePaid => 'Payment received. We are scheduling your visit.',

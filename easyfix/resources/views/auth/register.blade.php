@@ -74,9 +74,9 @@
 
                         @if($viaEmail)
                             <div>
-                                <x-input-label for="phone" :value="'Phone number'" />
-                                <x-text-input id="phone" class="mt-1 block h-11 w-full" type="tel" name="phone" :value="old('phone')" required autocomplete="tel" inputmode="tel" placeholder="e.g. 777 1234" />
-                                <p class="mt-2 text-xs text-gray-500 dark:text-slate-400">We call this number to confirm your visit.</p>
+                                <x-input-label for="phone" :value="'Phone number (optional)'" />
+                                <x-text-input id="phone" class="mt-1 block h-11 w-full" type="tel" name="phone" :value="old('phone')" autocomplete="tel" inputmode="tel" placeholder="e.g. 777 1234" />
+                                <p class="mt-2 text-xs text-gray-500 dark:text-slate-400">Add it if you would like a call. Without it, we will contact you by email.</p>
                                 <x-input-error :messages="$errors->get('phone')" class="mt-2" />
                             </div>
                         @else

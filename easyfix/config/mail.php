@@ -43,6 +43,11 @@ return [
             'api_key' => env('MAILTRAP_API_KEY'),
         ],
 
+        // Brevo web API, using BREVO_API_KEY. The site switches to this by itself when the key is set.
+        'brevo-api' => [
+            'transport' => 'brevo-api',
+        ],
+
         // Brevo (smtp-relay.brevo.com). Used for login codes; set MAIL_MAILER=brevo to send all mail through it.
         'brevo' => [
             'transport' => 'smtp',
