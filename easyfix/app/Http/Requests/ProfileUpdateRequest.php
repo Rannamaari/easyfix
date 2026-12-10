@@ -18,7 +18,8 @@ class ProfileUpdateRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
-                'required',
+                // Accounts that sign in with a verified phone may leave the email empty; email-only accounts may not.
+                $this->user()->hasVerifiedPhone() ? 'nullable' : 'required',
                 'string',
                 'lowercase',
                 'email',

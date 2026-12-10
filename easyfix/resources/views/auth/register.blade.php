@@ -3,7 +3,13 @@
         Complete Sign Up - {{ config('app.name') }}
     </x-slot>
 
-    <section class="py-4 sm:py-10">
+    @php
+        $viaEmail = $signupVerification->signup_method === 'email';
+        $verifiedLabel = $viaEmail ? 'Verified email' : 'Verified phone number';
+        $verifiedValue = $viaEmail ? $signupVerification->email : '+960 ' . $signupVerification->phone;
+    @endphp
+
+    <section class="py-4 sm:py-10" data-track-view="signup_form">
         <div class="grid items-start gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
             <div class="hidden max-w-2xl lg:block">
                 <p class="text-sm font-semibold uppercase tracking-[0.28em] text-blue-600 dark:text-blue-300">
@@ -15,12 +21,12 @@
                 </h1>
 
                 <p class="mt-5 max-w-xl text-base leading-8 text-gray-600 dark:text-slate-300 sm:text-lg">
-                    Your phone is already verified. Add your details once so you can request services faster, track updates, and keep all your EasyFix jobs in one place.
+                    Your {{ $viaEmail ? 'email' : 'phone' }} is already verified. Add your details once so you can request services faster, track updates, and keep all your EasyFix jobs in one place.
                 </p>
 
                 <div class="mt-8 rounded-[2rem] border border-blue-100 bg-blue-50/80 p-5 text-sm text-blue-900 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-100">
-                    <p class="font-semibold">Verified phone number</p>
-                    <p class="mt-2 text-lg font-bold">+960 {{ $signupVerification->phone }}</p>
+                    <p class="font-semibold">{{ $verifiedLabel }}</p>
+                    <p class="mt-2 break-all text-lg font-bold">{{ $verifiedValue }}</p>
                 </div>
 
                 <div class="mt-8 space-y-4">
@@ -44,7 +50,7 @@
                     <div class="mb-6 lg:hidden">
                         <h1 class="text-2xl font-semibold text-gray-900 dark:text-white sm:text-3xl">Finish creating your account</h1>
                         <p class="mt-2 text-sm leading-7 text-gray-600 dark:text-slate-300">
-                            Your phone number is verified. Add the rest of your details to complete your EasyFix profile.
+                            Your {{ $viaEmail ? 'email' : 'phone number' }} is verified. Add the rest of your details to complete your EasyFix profile.
                         </p>
                     </div>
 
@@ -66,15 +72,24 @@
                             </div>
                         </div>
 
+                        @if($viaEmail)
+                            <div>
+                                <x-input-label for="phone" :value="__('Phone Number')" />
+                                <x-text-input id="phone" class="mt-1 block h-11 w-full" type="tel" name="phone" :value="old('phone')" required autocomplete="tel" inputmode="tel" placeholder="e.g. 777 1234" />
+                                <p class="mt-2 text-xs text-gray-500 dark:text-slate-400">Our team calls this number to confirm your visit.</p>
+                                <x-input-error :messages="$errors->get('phone')" class="mt-2" />
+                            </div>
+                        @else
                         <div>
                             <x-input-label for="email" :value="__('Email Address (Optional)')" />
                             <x-text-input id="email" class="mt-1 block h-11 w-full" type="email" name="email" :value="old('email', $signupVerification->email)" autocomplete="email" placeholder="you@example.com" />
                             <p class="mt-2 text-xs text-gray-500 dark:text-slate-400">Optional if you prefer using only your phone number.</p>
                             <x-input-error :messages="$errors->get('email')" class="mt-2" />
                         </div>
+                        @endif
 
                         <div class="rounded-2xl border border-blue-100 bg-blue-50/80 px-4 py-4 text-sm text-blue-900 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-100 lg:hidden">
-                            Verified phone: <span class="font-semibold">+960 {{ $signupVerification->phone }}</span>
+                            {{ $verifiedLabel }}: <span class="break-all font-semibold">{{ $verifiedValue }}</span>
                         </div>
 
                         <div class="grid gap-4 sm:grid-cols-2">

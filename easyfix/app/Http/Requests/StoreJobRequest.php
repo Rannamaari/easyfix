@@ -17,7 +17,7 @@ class StoreJobRequest extends FormRequest
             'service_category_id' => ['required', 'exists:service_categories,id'],
             'service_id' => ['nullable', 'exists:services,id'],
             'specific_issue' => ['nullable', 'string', 'max:255'],
-            'description' => ['required', 'string', 'min:5', 'max:2000'],
+            'description' => ['required', 'string', 'min:3', 'max:2000'],
             'address_mode' => ['required', 'in:saved,new'],
             'address_id' => ['required_if:address_mode,saved', 'nullable', 'exists:user_addresses,id'],
             'new_address_label' => ['required_if:address_mode,new', 'in:home,work,other'],

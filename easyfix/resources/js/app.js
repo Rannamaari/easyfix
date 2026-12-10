@@ -275,3 +275,21 @@ if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js').catch(() => {});
     });
 }
+
+/* ---------- Analytics: funnel events for Google Analytics ---------- */
+window.efTrack = function (name, params) {
+    if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+};
+
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]');
+    if (!link) return;
+    const href = link.getAttribute('href');
+    if (href.startsWith('tel:')) window.efTrack('call_click', { page: location.pathname });
+    else if (href.includes('wa.me/')) window.efTrack('whatsapp_click', { page: location.pathname });
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Pages mark themselves with data-track-view="event_name" to record a funnel step.
+    document.querySelectorAll('[data-track-view]').forEach((element) => window.efTrack(element.dataset.trackView));
+});

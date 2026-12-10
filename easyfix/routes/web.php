@@ -9,6 +9,7 @@ use App\Http\Controllers\ProfessionalApplicationController;
 use App\Http\Controllers\QuotePdfController;
 use App\Http\Controllers\ProfileAddressController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProfileEmailController;
 use App\Http\Controllers\ProviderJobController;
 use App\Http\Controllers\ServicePageController;
 use App\Http\Controllers\SitemapController;
@@ -131,6 +132,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::post('/profile/email/code', [ProfileEmailController::class, 'sendCode'])->middleware('throttle:3,1')->name('profile.email.code');
+    Route::post('/profile/email/confirm', [ProfileEmailController::class, 'confirm'])->middleware('throttle:10,1')->name('profile.email.confirm');
 
     Route::get('/quotes/{quote}/pdf', [QuotePdfController::class, 'show'])->name('quotes.pdf');
 

@@ -9,6 +9,7 @@
     $onJobs = request()->routeIs('jobs.index', 'jobs.show', 'dashboard');
     $onLogin = request()->routeIs('login', 'login.password', 'register', 'register.*');
 @endphp
+@if(empty($hideTabbar))
 <div class="h-20 md:hidden" aria-hidden="true"></div>
 <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 backdrop-blur md:hidden dark:border-slate-800 dark:bg-slate-950/95"
      style="padding-bottom: env(safe-area-inset-bottom)" aria-label="App navigation">
@@ -44,3 +45,4 @@
         </a>
     </div>
 </nav>
+@endif

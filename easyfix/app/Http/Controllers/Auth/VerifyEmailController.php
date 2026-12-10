@@ -14,6 +14,9 @@ class VerifyEmailController extends Controller
      */
     public function __invoke(EmailVerificationRequest $request): RedirectResponse
     {
+        // Opening the signed link proves the address, so it can be used for email login from now on.
+        $request->user()->forceFill(['email_confirmed_at' => $request->user()->email_confirmed_at ?: now()])->save();
+
         if ($request->user()->hasVerifiedEmail()) {
             return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
         }

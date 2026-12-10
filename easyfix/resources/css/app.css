@@ -25,3 +25,9 @@
     background-image: none;
   }
 }
+
+@layer base {
+  [x-cloak] {
+    display: none !important;
+  }
+}

@@ -26,6 +26,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'email',
         'phone',
         'phone_verified_at',
+        'signup_method',
         'address_type',
         'address_line1',
         'address_line2',
@@ -42,6 +43,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'email_confirmed_at' => 'datetime',
             'phone_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
@@ -60,6 +62,14 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         );
 
         Mail::to($this->email)->send(new VerifyEmail($this, $verificationUrl));
+    }
+
+    /**
+     * True once the user has proved this email address is theirs. Only then can it be used to log in by email code.
+     */
+    public function hasConfirmedEmail(): bool
+    {
+        return filled($this->email) && ! is_null($this->email_confirmed_at);
     }
 
     public function hasVerifiedPhone(): bool
@@ -129,6 +139,25 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function jobRequestsAsProvider(): HasMany
     {
         return $this->hasMany(JobRequest::class, 'provider_id');
+    }
+
+    /**
+     * Accounts that a verified phone number may sign in to.
+     * A number typed in during an email sign-up is only a contact number until it is verified by SMS,
+     * so it never lets someone else's phone open that account.
+     */
+    public function scopePhoneIdentity($query, string $phone)
+    {
+        return $query->where('phone', $phone)->where(function ($inner) {
+            $inner->whereNotNull('phone_verified_at')
+                ->orWhereNull('signup_method')
+                ->orWhere('signup_method', '!=', 'email');
+        });
+    }
+
+    public function hasUnverifiedContactPhone(): bool
+    {
+        return $this->signup_method === 'email' && is_null($this->phone_verified_at);
     }
 
     public function scopeProviders($query)

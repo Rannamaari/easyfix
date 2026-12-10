@@ -50,7 +50,7 @@
     </x-slot>
 
     @php
-        $ctaUrl = auth()->check() ? route('jobs.create', ['category' => $slug]) : route('register');
+        $ctaUrl = auth()->check() ? route('jobs.create', ['category' => $slug]) : route('register', ['service' => $slug]);
         $ctaLabel = auth()->check() ? 'Request This Service' : 'Register to Request Service';
     @endphp
 

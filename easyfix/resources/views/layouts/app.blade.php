@@ -59,6 +59,7 @@
                 {{ $slot }}
             </main>
         </div>
-        <x-mobile-tabbar />
+        @if(session('track_event'))<span hidden data-track-view="{{ session('track_event') }}"></span>@endif
+            <x-mobile-tabbar />
     </body>
 </html>

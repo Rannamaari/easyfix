@@ -27,7 +27,7 @@ class SmsNotifier
 
     protected function sendQuoteMessage(JobRequest $jobRequest, JobQuote $quote, string $type): void
     {
-        $phone = $jobRequest->contact_phone;
+        $phone = $this->smsPhone($jobRequest);
 
         if (! $phone) {
             return;
@@ -78,7 +78,7 @@ class SmsNotifier
             return;
         }
 
-        $phone = $jobRequest->contact_phone;
+        $phone = $this->smsPhone($jobRequest);
 
         if (! $phone) {
             return;
@@ -127,7 +127,7 @@ class SmsNotifier
 
     public function sendRequestReceived(JobRequest $jobRequest): void
     {
-        $phone = $jobRequest->contact_phone;
+        $phone = $this->smsPhone($jobRequest);
 
         if (! $phone) {
             return;
@@ -161,7 +161,7 @@ class SmsNotifier
 
     public function sendQuoteApprovedPaymentDetails(JobRequest $jobRequest, JobQuote $quote): void
     {
-        $phone = $jobRequest->contact_phone;
+        $phone = $this->smsPhone($jobRequest);
 
         if (! $phone) {
             return;
@@ -197,6 +197,19 @@ class SmsNotifier
             'job_quote_id' => $quote->id,
             'type' => 'quote_approved_payment_details',
         ]);
+    }
+
+    /**
+     * A phone number typed in during an email sign-up is not verified, so no SMS is sent to it
+     * (otherwise anyone could make EasyFix text a stranger). Those customers are reached by email and by call.
+     */
+    protected function smsPhone(JobRequest $jobRequest): ?string
+    {
+        if ($jobRequest->customer?->hasUnverifiedContactPhone()) {
+            return null;
+        }
+
+        return $jobRequest->contact_phone;
     }
 
     protected function dashboardUrl(JobRequest $jobRequest): string

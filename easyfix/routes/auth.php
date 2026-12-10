@@ -19,6 +19,10 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:auth-phone-start')
         ->name('auth.phone.start');
 
+    Route::post('auth/email', [RegisteredUserController::class, 'startEmail'])
+        ->middleware('throttle:auth-phone-start')
+        ->name('auth.email.start');
+
     Route::get('register/verify/{signupVerification}', [RegisteredUserController::class, 'showVerification'])
         ->name('register.verify');
 

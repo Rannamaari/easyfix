@@ -52,6 +52,7 @@ class LoginRequest extends FormRequest
                 $digits = substr($digits, -7);
             }
             $credentials['phone'] = $digits;
+            $credentials[] = fn ($query) => $query->orderByRaw('phone_verified_at is null');
         } else {
             $credentials['username'] = strtolower($login);
         }

@@ -1,5 +1,8 @@
 <x-app-layout>
     @php
+        // The wizard has its own bottom bar (Back / Next), so the app tab bar is hidden on this screen.
+        view()->share('hideTabbar', true);
+
         $selectedCategoryId = old('service_category_id', $preselectedCategoryId ?? null);
         $defaultAddressId = $addresses->firstWhere('is_default', true)?->id ?? $addresses->first()?->id;
         $addressMode = old('address_mode', $addresses->isNotEmpty() ? 'saved' : 'new');
@@ -7,22 +10,59 @@
         $newLabel = old('new_address_label', 'home');
         $visitCharge = number_format((float) $bookingSettings->visit_charge_amount, 0);
         $urgentCharge = number_format((float) $bookingSettings->urgent_surcharge_amount, 0);
-        $stepBadge = 'flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white';
-        $input = 'block w-full rounded-xl border-gray-300 text-base shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white';
-        $pill = 'cursor-pointer rounded-full border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-blue-300 dark:border-slate-600 dark:text-slate-200';
+        $input = 'block w-full rounded-2xl border-gray-300 text-base shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white';
+        $pill = 'cursor-pointer rounded-full border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 transition peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-blue-300 dark:border-slate-600 dark:text-slate-200';
+        $stepTitle = 'text-2xl font-bold text-gray-900 dark:text-white';
+        $stepHint = 'mt-1 text-sm text-gray-600 dark:text-slate-300';
+
+        // Open on the step that has a problem when the server sends the form back.
+        $errorStep = match (true) {
+            $errors->has('service_category_id') => 1,
+            $errors->has('description') || $errors->has('photos') || $errors->has('photos.*') => 2,
+            $errors->has('address_id') || $errors->has('new_address') || $errors->has('new_address_label') => 3,
+            $errors->has('preferred_date') || $errors->has('preferred_time_slot') || $errors->has('preferred_time') => 4,
+            $errors->any() => 5,
+            default => null,
+        };
+        $startStep = $errorStep ?? ($selectedCategoryId ? 2 : 1);
+        $stepNames = ['Service', 'Problem', 'Address', 'Time', 'Confirm'];
     @endphp
 
-    <div class="py-5 sm:py-10">
-        <div class="mx-auto max-w-2xl px-4 sm:px-6">
+    <div class="pb-28 pt-4 sm:pt-8">
+        <div class="mx-auto max-w-xl px-4 sm:px-6">
+
+            {{-- Progress --}}
             <div class="mb-5">
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Request a Service</h1>
-                <p class="mt-1 text-sm text-gray-600 dark:text-slate-300">Three quick answers and we will call you to confirm. Takes about a minute.</p>
+                <div class="flex items-center justify-between text-xs font-medium text-gray-500 dark:text-slate-400">
+                    <span id="wizard-step-label">Step 1 of 5</span>
+                    <a href="{{ route('dashboard') }}" class="hover:text-gray-900 dark:hover:text-white">Cancel</a>
+                </div>
+                <ol class="mt-2 grid grid-cols-5 gap-1.5" aria-label="Progress">
+                    @foreach($stepNames as $index => $name)
+                        <li>
+                            <button type="button" data-progress="{{ $index + 1 }}" class="group block w-full text-left" disabled>
+                                <span class="progress-bar block h-1.5 rounded-full bg-gray-200 transition-colors dark:bg-slate-700"></span>
+                                <span class="progress-name mt-1 block text-[11px] font-medium text-gray-400 dark:text-slate-500">{{ $name }}</span>
+                            </button>
+                        </li>
+                    @endforeach
+                </ol>
             </div>
 
+            {{-- What has been chosen so far (from step 2 on) --}}
+            <button type="button" id="chosen-service" data-goto="1"
+                class="mb-4 hidden w-full items-center gap-3 rounded-2xl border border-gray-200 bg-white p-2.5 text-left dark:border-slate-800 dark:bg-slate-900">
+                <span id="chosen-service-icon" class="flex h-11 w-11 flex-shrink-0 items-center justify-center"></span>
+                <span class="min-w-0 flex-1">
+                    <span class="block text-xs text-gray-500 dark:text-slate-400">Service</span>
+                    <span id="chosen-service-name" class="block truncate font-semibold text-gray-900 dark:text-white"></span>
+                </span>
+                <span class="pr-2 text-sm font-semibold text-blue-600 dark:text-blue-400">Change</span>
+            </button>
+
             @if($errors->any())
-                <div class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200" role="alert">
-                    <p class="font-semibold">Please check the following:</p>
-                    <ul class="mt-1 list-disc pl-5">
+                <div class="mb-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200" role="alert">
+                    <ul class="list-disc pl-5">
                         @foreach($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
@@ -30,50 +70,48 @@
                 </div>
             @endif
 
-            <form id="request-form" action="{{ route('jobs.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4" novalidate>
+            <form id="request-form" action="{{ route('jobs.store') }}" method="POST" enctype="multipart/form-data" novalidate data-start-step="{{ $startStep }}">
                 @csrf
                 <input type="hidden" name="service_category_id" id="service_category_id" value="{{ $selectedCategoryId }}">
                 <input type="hidden" name="service_id" id="service_id" value="{{ old('service_id') }}">
                 <input type="hidden" name="address_mode" id="address_mode" value="{{ $addressMode }}">
                 <input type="hidden" name="address_id" id="address_id" value="{{ $pickedAddressId }}">
 
-                {{-- 1. Service --}}
-                <section id="step-service" class="rounded-2xl border border-gray-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-                    <h2 class="flex items-center gap-3 text-lg font-semibold text-gray-900 dark:text-white">
-                        <span class="{{ $stepBadge }}">1</span> What do you need?
-                    </h2>
-                    <div class="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3">
+                {{-- STEP 1: service --}}
+                <section data-step="1" class="wizard-step">
+                    <h1 class="{{ $stepTitle }}" tabindex="-1">What do you need help with?</h1>
+                    <p class="{{ $stepHint }}">Tap a service to continue.</p>
+                    <div class="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
                         @foreach($categories as $category)
                             <button type="button"
-                                class="category-card relative flex flex-col items-center rounded-2xl border-2 border-transparent p-2 text-center transition hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 dark:hover:bg-slate-800"
+                                class="category-card relative flex flex-col items-center rounded-2xl border-2 border-gray-200 bg-white p-3 text-center transition hover:border-blue-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 active:scale-95 dark:border-slate-800 dark:bg-slate-900"
                                 data-category-id="{{ $category->id }}"
+                                data-category-name="{{ $category->name }}"
                                 data-services='@json($category->services->map->only(['id', 'name'])->values())'
                                 aria-pressed="false">
-                                <span class="category-check absolute right-1 top-1 hidden h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-white">
+                                <span class="category-check absolute right-1.5 top-1.5 hidden h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-white">
                                     <x-heroicon-s-check class="h-3.5 w-3.5" />
                                 </span>
-                                <x-service-icon :name="$category->illustrationName()" class="h-14 w-14 sm:h-16 sm:w-16" />
-                                <span class="mt-1.5 text-xs font-semibold leading-tight text-gray-900 dark:text-white sm:text-sm">{{ $category->name }}</span>
+                                <span class="category-icon"><x-service-icon :name="$category->illustrationName()" class="h-16 w-16" /></span>
+                                <span class="mt-2 text-xs font-semibold leading-tight text-gray-900 dark:text-white sm:text-sm">{{ $category->name }}</span>
                             </button>
                         @endforeach
                     </div>
-                    <p id="category-error" class="mt-3 hidden text-sm font-medium text-red-600">Please choose a service.</p>
-
-                    <div id="service-chips-wrap" class="mt-4 hidden border-t border-gray-100 pt-4 dark:border-slate-800">
-                        <p class="text-sm text-gray-600 dark:text-slate-300">Which one fits best? <span class="text-gray-400">(optional)</span></p>
-                        <div id="service-chips" class="mt-2 flex flex-wrap gap-2"></div>
-                    </div>
+                    <p class="mt-5 text-center text-sm text-gray-500 dark:text-slate-400">
+                        Not sure which one? <a href="tel:+9609996210" class="font-semibold text-blue-600 dark:text-blue-400">Call 999 6210</a>
+                    </p>
                 </section>
 
-                {{-- 2. Problem --}}
-                <section id="step-problem" class="rounded-2xl border border-gray-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-                    <h2 class="flex items-center gap-3 text-lg font-semibold text-gray-900 dark:text-white">
-                        <span class="{{ $stepBadge }}">2</span> <label for="description">What is the problem?</label>
-                    </h2>
-                    <textarea name="description" id="description" rows="3" required minlength="5" maxlength="2000"
-                        class="{{ $input }} mt-4"
-                        placeholder="e.g. Bedroom AC is not cooling and water is dripping">{{ old('description') }}</textarea>
-                    <p id="description-error" class="mt-2 hidden text-sm font-medium text-red-600">Please tell us what the problem is.</p>
+                {{-- STEP 2: problem --}}
+                <section data-step="2" class="wizard-step hidden">
+                    <h1 class="{{ $stepTitle }}" tabindex="-1">What is the problem?</h1>
+                    <p class="{{ $stepHint }}">Pick what fits, or describe it in your own words.</p>
+
+                    <div id="service-chips" class="mt-4 flex flex-wrap gap-2"></div>
+
+                    <label for="description" class="mt-5 block text-sm font-medium text-gray-700 dark:text-slate-200">Details <span id="description-optional" class="hidden text-gray-400">(optional)</span></label>
+                    <textarea name="description" id="description" rows="3" maxlength="2000" class="{{ $input }} mt-2"
+                        placeholder="e.g. It stopped working this morning and makes a noise">{{ old('description') }}</textarea>
 
                     <input type="file" id="photo-picker" multiple accept="image/*" class="hidden">
                     <button type="button" id="add-photos-btn"
@@ -86,19 +124,19 @@
                     <p id="photo-help" class="mt-2 hidden text-xs text-gray-500 dark:text-slate-400"></p>
                 </section>
 
-                {{-- 3. Address --}}
-                <section id="step-address" class="rounded-2xl border border-gray-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-                    <h2 class="flex items-center gap-3 text-lg font-semibold text-gray-900 dark:text-white">
-                        <span class="{{ $stepBadge }}">3</span> Where should we come?
-                    </h2>
+                {{-- STEP 3: address --}}
+                <section data-step="3" class="wizard-step hidden">
+                    <h1 class="{{ $stepTitle }}" tabindex="-1">Where should we come?</h1>
+                    <p class="{{ $stepHint }}">We serve Malé, Hulhumalé and Villingili.</p>
 
                     @if($addresses->isNotEmpty())
-                        <div class="mt-4 space-y-2">
+                        <div class="mt-5 space-y-2">
                             @foreach($addresses as $address)
                                 <label class="block">
                                     <input type="radio" name="address_pick" value="{{ $address->id }}" class="peer sr-only"
+                                        data-address-text="{{ $address->displayLabel() }}: {{ $address->address }}"
                                         {{ $addressMode === 'saved' && (string) $pickedAddressId === (string) $address->id ? 'checked' : '' }}>
-                                    <span class="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-gray-200 p-3 transition peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-300 dark:border-slate-700 dark:peer-checked:border-blue-500 dark:peer-checked:bg-blue-500/10">
+                                    <span class="flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-gray-200 bg-white p-4 transition peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-300 dark:border-slate-700 dark:bg-slate-900 dark:peer-checked:border-blue-500 dark:peer-checked:bg-blue-500/10">
                                         <x-heroicon-o-map-pin class="mt-0.5 h-5 w-5 flex-shrink-0 text-blue-600 dark:text-blue-400" />
                                         <span class="min-w-0">
                                             <span class="block text-sm font-semibold text-gray-900 dark:text-white">{{ $address->displayLabel() }}</span>
@@ -109,7 +147,7 @@
                             @endforeach
                             <label class="block">
                                 <input type="radio" name="address_pick" value="new" class="peer sr-only" {{ $addressMode === 'new' ? 'checked' : '' }}>
-                                <span class="flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-gray-300 p-3 text-sm font-semibold text-gray-700 transition peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-300 dark:border-slate-600 dark:text-slate-200 dark:peer-checked:border-blue-500 dark:peer-checked:bg-blue-500/10">
+                                <span class="flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-dashed border-gray-300 p-4 text-sm font-semibold text-gray-700 transition peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-300 dark:border-slate-600 dark:text-slate-200 dark:peer-checked:border-blue-500 dark:peer-checked:bg-blue-500/10">
                                     <x-heroicon-o-plus-circle class="h-5 w-5 flex-shrink-0 text-blue-600 dark:text-blue-400" />
                                     Use a different address
                                 </span>
@@ -117,12 +155,10 @@
                         </div>
                     @endif
 
-                    <div id="new-address-fields" class="{{ $addressMode === 'new' ? '' : 'hidden' }} mt-4 space-y-3">
+                    <div id="new-address-fields" class="{{ $addressMode === 'new' ? '' : 'hidden' }} mt-5 space-y-3">
                         <label for="new_address" class="sr-only">Address</label>
-                        <textarea name="new_address" id="new_address" rows="2" maxlength="500"
-                            class="{{ $input }}"
-                            placeholder="House or building name, floor / apartment, road, island (Malé, Hulhumalé, Villingili)">{{ old('new_address') }}</textarea>
-                        <p id="address-error" class="hidden text-sm font-medium text-red-600">Please enter the address for the visit.</p>
+                        <textarea name="new_address" id="new_address" rows="3" maxlength="500" class="{{ $input }}"
+                            placeholder="House or building name, floor / apartment, road, island">{{ old('new_address') }}</textarea>
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="text-sm text-gray-600 dark:text-slate-300">Save as</span>
                             @foreach(['home' => 'Home', 'work' => 'Work', 'other' => 'Other'] as $value => $text)
@@ -140,16 +176,19 @@
                     </div>
                 </section>
 
-                {{-- 4. When --}}
-                <section id="step-when" class="rounded-2xl border border-gray-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-                    <h2 class="flex items-center gap-3 text-lg font-semibold text-gray-900 dark:text-white">
-                        <span class="{{ $stepBadge }}">4</span> When?
-                    </h2>
-                    <div id="when-pills" class="mt-4 flex flex-wrap gap-2">
-                        @foreach(['asap' => 'As soon as possible', 'today' => 'Today', 'tomorrow' => 'Tomorrow', 'pick' => 'Pick a date'] as $value => $text)
+                {{-- STEP 4: time --}}
+                <section data-step="4" class="wizard-step hidden">
+                    <h1 class="{{ $stepTitle }}" tabindex="-1">When do you need it?</h1>
+                    <p class="{{ $stepHint }}">We will call you to confirm the time.</p>
+
+                    <div id="when-pills" class="mt-5 grid grid-cols-2 gap-2">
+                        @foreach(['asap' => ['As soon as possible', 'bolt'], 'today' => ['Today', 'sun'], 'tomorrow' => ['Tomorrow', 'calendar'], 'pick' => ['Pick a date', 'calendar-days']] as $value => [$text, $icon])
                             <label>
                                 <input type="radio" name="when_choice" value="{{ $value }}" class="peer sr-only" {{ old('when_choice', old('preferred_date') ? 'pick' : 'asap') === $value ? 'checked' : '' }}>
-                                <span class="{{ $pill }} inline-block">{{ $text }}</span>
+                                <span class="flex h-full cursor-pointer items-center gap-2 rounded-2xl border-2 border-gray-200 bg-white p-3.5 text-sm font-semibold text-gray-800 transition peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:peer-checked:border-blue-500 dark:peer-checked:bg-blue-500/10">
+                                    <x-dynamic-component :component="'heroicon-o-' . $icon" class="h-5 w-5 flex-shrink-0 text-blue-600 dark:text-blue-400" />
+                                    {{ $text }}
+                                </span>
                             </label>
                         @endforeach
                     </div>
@@ -167,9 +206,9 @@
                             </select>
                         </div>
                     </div>
-                    <p id="when-help" class="mt-3 text-sm text-gray-600 dark:text-slate-300">We will call you to agree the earliest time.</p>
+                    <p id="when-help" class="mt-3 text-sm text-gray-600 dark:text-slate-300"></p>
 
-                    <label class="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-orange-200 bg-orange-50 p-3 dark:border-orange-500/30 dark:bg-orange-500/10">
+                    <label class="mt-5 flex cursor-pointer items-start gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-4 dark:border-orange-500/30 dark:bg-orange-500/10">
                         <input type="checkbox" name="urgent_service" id="urgent_service" value="1" {{ old('urgent_service') ? 'checked' : '' }}
                             class="mt-0.5 h-5 w-5 rounded border-gray-300 text-orange-600 focus:ring-orange-500 dark:border-slate-600 dark:bg-slate-950">
                         <span class="text-sm">
@@ -179,81 +218,137 @@
                     </label>
                 </section>
 
-                {{-- Price note + submit --}}
-                <div class="flex items-start gap-3 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm text-gray-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-slate-200">
-                    <x-heroicon-o-banknotes class="mt-0.5 h-5 w-5 flex-shrink-0 text-blue-600 dark:text-blue-300" />
-                    <p>
-                        A minimum <span class="font-semibold">MVR {{ $visitCharge }}</span> visit charge is paid before the technician comes.
-                        Small fixes may be covered by it; extra work or parts are quoted first. Refundable if we cannot attend or resolve the issue.
-                    </p>
-                </div>
+                {{-- STEP 5: confirm --}}
+                <section data-step="5" class="wizard-step hidden">
+                    <h1 class="{{ $stepTitle }}" tabindex="-1">Check and send</h1>
+                    <p class="{{ $stepHint }}">Tap any line to change it.</p>
 
-                <button type="submit" id="submit-request"
-                    class="flex min-h-[3.5rem] w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-6 text-base font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 disabled:opacity-60">
-                    <x-heroicon-o-paper-airplane class="h-5 w-5" />
-                    <span id="submit-request-label">Send Request</span>
-                </button>
-                <p class="text-center text-sm text-gray-500 dark:text-slate-400">
-                    Prefer to talk? <a href="tel:+9609996210" class="font-semibold text-blue-600 dark:text-blue-400">Call 999 6210</a>
-                </p>
+                    <dl class="mt-5 divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+                        @foreach([1 => ['Service', 'wrench-screwdriver'], 2 => ['Problem', 'chat-bubble-left-ellipsis'], 3 => ['Address', 'map-pin'], 4 => ['When', 'clock']] as $step => [$label, $icon])
+                            <button type="button" data-goto="{{ $step }}" class="flex w-full items-start gap-3 p-4 text-left hover:bg-gray-50 dark:hover:bg-slate-800/60">
+                                <x-dynamic-component :component="'heroicon-o-' . $icon" class="mt-0.5 h-5 w-5 flex-shrink-0 text-blue-600 dark:text-blue-400" />
+                                <span class="min-w-0 flex-1">
+                                    <dt class="text-xs text-gray-500 dark:text-slate-400">{{ $label }}</dt>
+                                    <dd id="summary-{{ $step }}" class="mt-0.5 whitespace-pre-line break-words text-sm font-medium text-gray-900 dark:text-white"></dd>
+                                </span>
+                                <x-heroicon-o-pencil-square class="mt-0.5 h-4 w-4 flex-shrink-0 text-gray-400" />
+                            </button>
+                        @endforeach
+                    </dl>
+
+                    <div class="mt-4 flex items-start gap-3 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm text-gray-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-slate-200">
+                        <x-heroicon-o-banknotes class="mt-0.5 h-5 w-5 flex-shrink-0 text-blue-600 dark:text-blue-300" />
+                        <p>
+                            A minimum <span class="font-semibold">MVR {{ $visitCharge }}</span> visit charge is paid before the technician comes.
+                            Small fixes may be covered by it; extra work or parts are quoted first. Refundable if we cannot attend or resolve the issue.
+                        </p>
+                    </div>
+                </section>
+
+                {{-- Bottom bar: Back / Next (stays on screen like a native app) --}}
+                <div class="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95" style="padding-bottom: env(safe-area-inset-bottom)">
+                    <div class="mx-auto max-w-xl px-4 py-3 sm:px-6">
+                        <p id="wizard-error" class="mb-2 hidden text-center text-sm font-medium text-red-600" role="alert"></p>
+                        <div class="flex gap-3">
+                            <button type="button" id="wizard-back" class="hidden min-h-[3.25rem] items-center justify-center gap-1 rounded-2xl border border-gray-300 px-5 font-semibold text-gray-800 hover:bg-gray-50 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800">
+                                <x-heroicon-o-chevron-left class="h-5 w-5" />
+                                Back
+                            </button>
+                            <button type="button" id="wizard-next" class="flex min-h-[3.25rem] flex-1 items-center justify-center gap-2 rounded-2xl bg-blue-600 px-6 text-base font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
+                                <span id="wizard-next-label">Next</span>
+                                <x-heroicon-o-chevron-right class="h-5 w-5" />
+                            </button>
+                            <button type="submit" id="submit-request" class="hidden min-h-[3.25rem] flex-1 items-center justify-center gap-2 rounded-2xl bg-green-600 px-6 text-base font-semibold text-white shadow-lg shadow-green-600/20 transition hover:bg-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-300 disabled:opacity-60">
+                                <x-heroicon-o-paper-airplane class="h-5 w-5" />
+                                <span id="submit-request-label">Send Request</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </form>
         </div>
     </div>
 
     <script>
         const form = document.getElementById('request-form');
+        const TOTAL_STEPS = 5;
+        const track = (name, params) => { if (window.efTrack) window.efTrack(name, params); };
 
-        // ----- 1. Service -----
+        // ----- fields -----
         const categoryInput = document.getElementById('service_category_id');
         const serviceIdInput = document.getElementById('service_id');
         const serviceChips = document.getElementById('service-chips');
-        const serviceChipsWrap = document.getElementById('service-chips-wrap');
         const categoryCards = Array.from(document.querySelectorAll('.category-card'));
-        const categoryError = document.getElementById('category-error');
+        const description = document.getElementById('description');
+        const addressMode = document.getElementById('address_mode');
+        const addressId = document.getElementById('address_id');
+        const newAddressFields = document.getElementById('new-address-fields');
+        const newAddress = document.getElementById('new_address');
+        const customLabelField = document.getElementById('new-address-custom-label-field');
+        const addressPicks = Array.from(document.querySelectorAll('input[name="address_pick"]'));
+        const whenFields = document.getElementById('when-fields');
+        const whenHelp = document.getElementById('when-help');
+        const preferredDate = document.getElementById('preferred_date');
+        const preferredSlot = document.getElementById('preferred_time_slot');
+        const urgentCheckbox = document.getElementById('urgent_service');
+        const whenRadios = Array.from(document.querySelectorAll('input[name="when_choice"]'));
         const chipOn = ['bg-blue-600', 'text-white', 'border-blue-600'];
+        let chosenServiceName = '';
 
+        // ----- step 1: service -----
         function renderServices(services, keepSelected) {
             serviceChips.innerHTML = '';
-            if (!keepSelected) serviceIdInput.value = '';
-            serviceChipsWrap.classList.toggle('hidden', !services.length);
+            if (!keepSelected) { serviceIdInput.value = ''; chosenServiceName = ''; }
 
             services.forEach((service) => {
                 const chip = document.createElement('button');
                 chip.type = 'button';
-                chip.className = 'service-chip rounded-full border border-gray-300 px-3 py-1.5 text-sm text-gray-700 dark:border-slate-600 dark:text-slate-200';
+                chip.className = 'service-chip rounded-full border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200';
                 chip.textContent = service.name;
-                if (String(serviceIdInput.value) === String(service.id)) chip.classList.add(...chipOn);
+                if (String(serviceIdInput.value) === String(service.id)) { chip.classList.add(...chipOn); chosenServiceName = service.name; }
                 chip.addEventListener('click', () => {
                     const alreadyOn = String(serviceIdInput.value) === String(service.id);
                     serviceChips.querySelectorAll('.service-chip').forEach((other) => other.classList.remove(...chipOn));
                     serviceIdInput.value = alreadyOn ? '' : service.id;
+                    chosenServiceName = alreadyOn ? '' : service.name;
                     if (!alreadyOn) chip.classList.add(...chipOn);
+                    syncProblemStep();
+                    clearError();
                 });
                 serviceChips.appendChild(chip);
             });
+            syncProblemStep();
+        }
+
+        function syncProblemStep() {
+            // Details are optional once a common problem has been picked.
+            document.getElementById('description-optional').classList.toggle('hidden', !serviceIdInput.value);
         }
 
         function selectCategory(card, keepSelected) {
             categoryCards.forEach((other) => {
                 other.classList.remove('border-blue-600', 'bg-blue-50', 'dark:bg-blue-500/10');
-                other.classList.add('border-transparent');
                 other.setAttribute('aria-pressed', 'false');
                 other.querySelector('.category-check').classList.replace('flex', 'hidden');
             });
-            card.classList.remove('border-transparent');
             card.classList.add('border-blue-600', 'bg-blue-50', 'dark:bg-blue-500/10');
             card.setAttribute('aria-pressed', 'true');
             card.querySelector('.category-check').classList.replace('hidden', 'flex');
             categoryInput.value = card.dataset.categoryId;
-            categoryError.classList.add('hidden');
+
+            document.getElementById('chosen-service-name').textContent = card.dataset.categoryName;
+            const icon = card.querySelector('.category-icon svg').cloneNode(true);
+            icon.setAttribute('class', 'h-11 w-11');
+            document.getElementById('chosen-service-icon').replaceChildren(icon);
+
             renderServices(card.dataset.services ? JSON.parse(card.dataset.services) : [], keepSelected);
         }
 
         categoryCards.forEach((card) => card.addEventListener('click', () => {
-            selectCategory(card, false);
-            if (!document.getElementById('description').value) {
-                document.getElementById('description').focus({ preventScroll: true });
-            }
+            const changed = categoryInput.value !== card.dataset.categoryId;
+            selectCategory(card, !changed);
+            // Tapping a service moves straight on to the next screen.
+            window.setTimeout(() => goTo(2), 180);
         }));
 
         if (categoryInput.value) {
@@ -262,14 +357,7 @@
             else categoryInput.value = '';
         }
 
-        // ----- 3. Address -----
-        const addressMode = document.getElementById('address_mode');
-        const addressId = document.getElementById('address_id');
-        const newAddressFields = document.getElementById('new-address-fields');
-        const newAddress = document.getElementById('new_address');
-        const customLabelField = document.getElementById('new-address-custom-label-field');
-        const addressPicks = Array.from(document.querySelectorAll('input[name="address_pick"]'));
-
+        // ----- step 3: address -----
         function syncAddress() {
             const picked = addressPicks.find((radio) => radio.checked);
             const useNew = addressPicks.length === 0 || !picked || picked.value === 'new';
@@ -283,27 +371,21 @@
 
         addressPicks.forEach((radio) => radio.addEventListener('change', () => {
             syncAddress();
+            clearError();
             if (radio.value === 'new' && radio.checked) newAddress.focus();
         }));
         document.querySelectorAll('input[name="new_address_label"]').forEach((radio) => radio.addEventListener('change', syncAddress));
         syncAddress();
 
-        // ----- 4. When -----
-        const whenFields = document.getElementById('when-fields');
-        const whenHelp = document.getElementById('when-help');
-        const preferredDate = document.getElementById('preferred_date');
-        const preferredSlot = document.getElementById('preferred_time_slot');
-        const urgentCheckbox = document.getElementById('urgent_service');
-        const whenRadios = Array.from(document.querySelectorAll('input[name="when_choice"]'));
-
+        // ----- step 4: time -----
         const toIso = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
         const todayIso = toIso(new Date());
         const tomorrowDate = new Date(); tomorrowDate.setDate(tomorrowDate.getDate() + 1);
         const tomorrowIso = toIso(tomorrowDate);
         preferredDate.min = todayIso;
+        let slotsLeftToday = true;
 
         function refreshSlots() {
-            // Hide times that have already passed today (with one hour to spare).
             const now = new Date();
             const cutoff = now.getHours() + 1 + now.getMinutes() / 60;
             let firstOpen = null;
@@ -333,21 +415,21 @@
             whenFields.classList.toggle('grid', wantsDate);
             preferredDate.disabled = !wantsDate;
             preferredSlot.disabled = !wantsDate;
+            slotsLeftToday = true;
 
-            let help = 'We will call you to agree the earliest time.';
+            let help = '';
             if (urgent) {
                 help = 'Marked urgent: we will call you straight away.';
             } else if (wantsDate) {
-                const slotsLeft = refreshSlots();
+                slotsLeftToday = refreshSlots();
                 const day = preferredDate.value ? new Date(preferredDate.value + 'T12:00:00').getDay() : null;
-                if (!slotsLeft) help = 'No time slots are left today. Choose tomorrow, or mark the request urgent.';
+                if (!slotsLeftToday) help = 'No time slots are left today. Choose tomorrow, or mark the request urgent.';
                 else if (day === 5) help = 'We are closed on Fridays. We will call you to arrange the nearest working day.';
-                else help = 'This is your preferred time. We will call to confirm it.';
             }
             whenHelp.textContent = help;
         }
 
-        whenRadios.forEach((radio) => radio.addEventListener('change', syncWhen));
+        whenRadios.forEach((radio) => radio.addEventListener('change', () => { syncWhen(); clearError(); }));
         preferredDate.addEventListener('change', () => {
             const pick = whenRadios.find((radio) => radio.value === 'pick');
             if (pick && preferredDate.value !== todayIso && preferredDate.value !== tomorrowIso) pick.checked = true;
@@ -356,33 +438,130 @@
         urgentCheckbox.addEventListener('change', syncWhen);
         syncWhen();
 
-        // Clear a warning as soon as the field is filled in.
-        document.getElementById('description').addEventListener('input', () => document.getElementById('description-error').classList.add('hidden'));
-        newAddress.addEventListener('input', () => document.getElementById('address-error').classList.add('hidden'));
+        // ----- step 5: summary -----
+        function whenText() {
+            if (urgentCheckbox.checked) return 'Urgent - as soon as possible';
+            const choice = whenRadios.find((radio) => radio.checked)?.value ?? 'asap';
+            if (choice === 'asap' || !preferredDate.value) return 'As soon as possible';
+            const date = new Date(preferredDate.value + 'T12:00:00');
+            const day = preferredDate.value === todayIso ? 'Today' : preferredDate.value === tomorrowIso ? 'Tomorrow'
+                : date.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+            return `${day}, around ${preferredSlot.selectedOptions[0]?.textContent.trim() ?? ''}`;
+        }
 
-        // ----- Submit: point to the first thing that is missing -----
-        form.addEventListener('submit', (event) => {
-            const description = document.getElementById('description');
-            const checks = [
-                [!categoryInput.value, categoryError, document.getElementById('step-service')],
-                [description.value.trim().length < 5, document.getElementById('description-error'), document.getElementById('step-problem')],
-                [addressMode.value === 'new' && newAddress.value.trim().length < 3, document.getElementById('address-error'), document.getElementById('step-address')],
-            ];
-            let firstProblem = null;
-            checks.forEach(([failed, message, section]) => {
-                message.classList.toggle('hidden', !failed);
-                if (failed && !firstProblem) firstProblem = section;
+        function fillSummary() {
+            const card = categoryCards.find((item) => item.dataset.categoryId === String(categoryInput.value));
+            const problem = [chosenServiceName, description.value.trim()].filter(Boolean).join('\n');
+            const photos = document.querySelectorAll('#photo-preview-list input[type="file"]').length;
+            const picked = addressPicks.find((radio) => radio.checked);
+            document.getElementById('summary-1').textContent = card?.dataset.categoryName ?? '';
+            document.getElementById('summary-2').textContent = problem + (photos ? `\n${photos} photo${photos > 1 ? 's' : ''} attached` : '');
+            document.getElementById('summary-3').textContent = addressMode.value === 'new' ? newAddress.value.trim() : (picked?.dataset.addressText ?? '');
+            document.getElementById('summary-4').textContent = whenText();
+        }
+
+        // ----- wizard navigation -----
+        const steps = Array.from(document.querySelectorAll('.wizard-step'));
+        const backButton = document.getElementById('wizard-back');
+        const nextButton = document.getElementById('wizard-next');
+        const submitButton = document.getElementById('submit-request');
+        const errorBox = document.getElementById('wizard-error');
+        const chosenBar = document.getElementById('chosen-service');
+        let currentStep = 1;
+        let furthestStep = 1;
+
+        function clearError() { errorBox.classList.add('hidden'); }
+        function showError(message) { errorBox.textContent = message; errorBox.classList.remove('hidden'); }
+
+        function problemWith(step) {
+            if (step === 1 && !categoryInput.value) return 'Please tap a service.';
+            if (step === 2 && !serviceIdInput.value && description.value.trim().length < 3) return 'Pick a problem above or write a few words.';
+            if (step === 3 && addressMode.value === 'new' && newAddress.value.trim().length < 3) return 'Please enter the address for the visit.';
+            if (step === 3 && addressMode.value === 'saved' && !addressId.value) return 'Please choose an address.';
+            if (step === 4 && !urgentCheckbox.checked && !slotsLeftToday) return 'No time slots are left today. Choose another day or mark it urgent.';
+            return null;
+        }
+
+        function render() {
+            steps.forEach((section) => section.classList.toggle('hidden', Number(section.dataset.step) !== currentStep));
+            document.getElementById('wizard-step-label').textContent = `Step ${currentStep} of ${TOTAL_STEPS}`;
+
+            document.querySelectorAll('[data-progress]').forEach((button) => {
+                const step = Number(button.dataset.progress);
+                const reached = step <= currentStep;
+                button.querySelector('.progress-bar').classList.toggle('bg-blue-600', reached);
+                button.querySelector('.progress-bar').classList.toggle('bg-gray-200', !reached);
+                button.querySelector('.progress-bar').classList.toggle('dark:bg-slate-700', !reached);
+                button.querySelector('.progress-name').classList.toggle('text-blue-600', step === currentStep);
+                button.querySelector('.progress-name').classList.toggle('text-gray-400', step !== currentStep);
+                button.disabled = step > furthestStep || step === currentStep;
             });
 
-            if (firstProblem) {
-                event.preventDefault();
-                firstProblem.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                return;
+            const showChosen = currentStep > 1 && currentStep < 5 && !!categoryInput.value;
+            chosenBar.classList.toggle('hidden', !showChosen);
+            chosenBar.classList.toggle('flex', showChosen);
+
+            backButton.classList.toggle('hidden', currentStep === 1);
+            backButton.classList.toggle('inline-flex', currentStep !== 1);
+            // Step 1 moves on by tapping a service, so its Next button only shows once one is chosen.
+            const showNext = currentStep < TOTAL_STEPS && !(currentStep === 1 && !categoryInput.value);
+            nextButton.classList.toggle('hidden', !showNext);
+            nextButton.classList.toggle('flex', showNext);
+            submitButton.classList.toggle('hidden', currentStep !== TOTAL_STEPS);
+            submitButton.classList.toggle('flex', currentStep === TOTAL_STEPS);
+
+            if (currentStep === TOTAL_STEPS) fillSummary();
+            clearError();
+        }
+
+        function goTo(step, { push = true, focus = true } = {}) {
+            // Never jump past a step that still needs an answer.
+            for (let earlier = 1; earlier < step; earlier++) {
+                const problem = problemWith(earlier);
+                if (problem) { step = earlier; if (earlier === currentStep) { showError(problem); return; } break; }
             }
 
-            document.getElementById('submit-request').disabled = true;
-            document.getElementById('submit-request-label').textContent = 'Sending...';
+            currentStep = Math.min(Math.max(step, 1), TOTAL_STEPS);
+            furthestStep = Math.max(furthestStep, currentStep);
+            render();
+            if (push) history.pushState({ wizardStep: currentStep }, '', `#step-${currentStep}`);
+            window.scrollTo({ top: 0 });
+            if (focus) steps[currentStep - 1].querySelector('h1')?.focus({ preventScroll: true });
+            track('request_step', { step: currentStep, step_name: ['service', 'problem', 'address', 'time', 'confirm'][currentStep - 1] });
+        }
+
+        nextButton.addEventListener('click', () => {
+            const problem = problemWith(currentStep);
+            if (problem) { showError(problem); return; }
+            goTo(currentStep + 1);
         });
+        // Back uses the browser history, so the phone's own back button behaves the same way.
+        backButton.addEventListener('click', () => { if (history.state?.wizardStep) history.back(); else goTo(currentStep - 1); });
+        window.addEventListener('popstate', (event) => goTo(event.state?.wizardStep ?? 1, { push: false }));
+        document.querySelectorAll('[data-goto]').forEach((button) => button.addEventListener('click', () => goTo(Number(button.dataset.goto))));
+        document.querySelectorAll('[data-progress]').forEach((button) => button.addEventListener('click', () => goTo(Number(button.dataset.progress))));
+        description.addEventListener('input', clearError);
+        newAddress.addEventListener('input', clearError);
+
+        form.addEventListener('submit', (event) => {
+            for (let step = 1; step < TOTAL_STEPS; step++) {
+                const problem = problemWith(step);
+                if (problem) { event.preventDefault(); goTo(step); showError(problem); return; }
+            }
+            // A picked problem is enough on its own: use its name when no details were typed.
+            if (description.value.trim().length < 3 && chosenServiceName) description.value = chosenServiceName;
+            submitButton.disabled = true;
+            document.getElementById('submit-request-label').textContent = 'Sending...';
+            track('request_submitted');
+        });
+
+        // First screen: step 1, or step 2 when a service came with the link, or the step with a server error.
+        history.replaceState({ wizardStep: 1 }, '', location.pathname + location.search);
+        const startStep = Number(form.dataset.startStep) || 1;
+        furthestStep = {{ $errorStep ? 5 : 1 }};
+        render();
+        if (startStep > 1) goTo(startStep, { focus: false });
+        else track('request_step', { step: 1, step_name: 'service' });
 
         // Photo upload with preview and captions
         const photoPicker = document.getElementById('photo-picker');
