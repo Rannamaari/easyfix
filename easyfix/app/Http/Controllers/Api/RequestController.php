@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreJobRequest;
+use App\Http\Resources\JobRequestResource;
+use App\Models\JobRequest;
+use App\Services\JobRequestCreator;
+use App\Services\TelegramNotifier;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+
+/**
+ * A customer's own work requests, for the mobile app.
+ */
+class RequestController extends Controller
+{
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $jobs = $request->user()
+            ->jobRequestsAsCustomer()
+            ->with(['category', 'service', 'provider', 'latestQuote', 'updateRequests'])
+            ->latest()
+            ->paginate(20);
+
+        return JobRequestResource::collection($jobs);
+    }
+
+    /**
+     * Send a new request. It takes the same fields as the website form and is saved by the same code.
+     */
+    public function store(StoreJobRequest $request, JobRequestCreator $creator): JsonResponse
+    {
+        $job = $creator->create($request->user(), $request);
+
+        return (new JobRequestResource($this->detail($job)))
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    public function show(Request $request, JobRequest $jobRequest): JobRequestResource
+    {
+        $this->ownedBy($request, $jobRequest);
+        $jobRequest->markCustomerSeen();
+
+        return new JobRequestResource($this->detail($jobRequest));
+    }
+
+    /**
+     * "Ask for an update": the team is told on Telegram, exactly as on the website.
+     */
+    public function requestUpdate(Request $request, JobRequest $jobRequest, TelegramNotifier $telegramNotifier): JsonResponse
+    {
+        $this->ownedBy($request, $jobRequest);
+
+        if ($jobRequest->updateRequests()->where('status', 'open')->exists()) {
+            return response()->json([
+                'message' => 'You already asked for an update. Please wait for our reply.',
+            ], 409);
+        }
+
+        $data = $request->validate([
+            'message' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $updateRequest = $jobRequest->updateRequests()->create([
+            'requested_by_user_id' => $request->user()->id,
+            'requested_by_role' => $request->user()->role ?? 'customer',
+            'message' => $data['message'] ?? null,
+            'status' => 'open',
+        ]);
+
+        $telegramNotifier->sendCustomerUpdateRequest($jobRequest, $updateRequest);
+
+        return response()->json([
+            'message' => 'Update asked. We will reply soon.',
+        ], 201);
+    }
+
+    private function ownedBy(Request $request, JobRequest $jobRequest): void
+    {
+        // 404, not 403: nobody learns whether another customer's request number exists.
+        abort_unless($jobRequest->customer_id === $request->user()->id, 404, 'Request not found.');
+    }
+
+    private function detail(JobRequest $job): JobRequest
+    {
+        return $job->load([
+            'category',
+            'service',
+            'provider',
+            'latestQuote.items',
+            'statusUpdates',
+            'updateRequests',
+        ]);
+    }
+}
