@@ -40,6 +40,11 @@ return [
         ],
     ],
 
+    'brevo' => [
+        // Brevo API key (starts with xkeysib-). When set, login codes are sent through Brevo's web API.
+        'api_key' => env('BREVO_API_KEY'),
+    ],
+
     'otp_email' => [
         // Mailer for login codes. Empty = Brevo when BREVO_SMTP_KEY is set, otherwise the default mailer.
         'mailer' => env('OTP_EMAIL_MAILER'),
