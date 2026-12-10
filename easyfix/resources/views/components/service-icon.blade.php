@@ -94,6 +94,14 @@
         <path d="M9 13.5h5"/>
         @break
 
+    @case('networking')
+        <path d="M9 9.5a10 10 0 0 1 14 0"/>
+        <path d="M12.5 13a5 5 0 0 1 7 0"/>
+        <path d="M16 16.5h.01"/>
+        <rect x="4" y="20" width="24" height="7.5" rx="2.5"/>
+        <path d="M8.5 23.8h.01M12 23.8h.01M19 23.8h4.5"/>
+        @break
+
     @case('all')
         <rect x="4" y="4" width="10" height="10" rx="2.5"/>
         <rect x="18" y="4" width="10" height="10" rx="2.5"/>

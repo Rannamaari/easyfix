@@ -68,6 +68,7 @@ class ServiceCategory extends Model
             'cleaning' => ['clean'],
             'small-moving' => ['mov', 'transport', 'pickup'],
             'moto-mechanic' => ['moto', 'bike', 'mechanic', 'cycle'],
+            'networking' => ['network', 'wifi', 'wi-fi', 'router', 'internet'],
         ];
 
         foreach ($map as $icon => $needles) {
