@@ -7,6 +7,16 @@
         ['label' => 'Blog', 'href' => route('blog.index'), 'active' => request()->is('blog*'), 'icon' => 'newspaper'],
     ];
 
+    // Logged-in customers see their own menu: home screen and requests first.
+    if (auth()->check()) {
+        $links = [
+            ['label' => 'Home', 'href' => route('dashboard'), 'active' => request()->routeIs('dashboard'), 'icon' => 'home'],
+            ['label' => 'My Requests', 'href' => auth()->user()->isProvider() ? route('provider.index') : route('jobs.index'), 'active' => request()->routeIs('jobs.index', 'jobs.show', 'provider.*'), 'icon' => 'clipboard-document-list'],
+            ['label' => 'Services', 'href' => route('services.index'), 'active' => request()->routeIs('services.*'), 'icon' => 'squares-2x2'],
+            ['label' => 'About', 'href' => route('about'), 'active' => request()->routeIs('about'), 'icon' => 'information-circle'],
+        ];
+    }
+
     $ctaHref = auth()->check() ? route('jobs.create') : route('register');
     $ctaLabel = 'Request a Service';
     $user = auth()->user();
@@ -76,7 +86,7 @@
                             <div class="py-2">
                                 <a href="{{ route('dashboard') }}" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:text-slate-200 dark:hover:bg-slate-800/60">
                                     <x-heroicon-o-squares-2x2 class="w-4 h-4" />
-                                    Dashboard
+                                    Home
                                 </a>
                                 <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:text-slate-200 dark:hover:bg-slate-800/60">
                                     <x-heroicon-o-user class="w-4 h-4" />
@@ -88,7 +98,7 @@
                                 </a>
                                 <a href="{{ route('jobs.index') }}" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:text-slate-200 dark:hover:bg-slate-800/60">
                                     <x-heroicon-o-clipboard-document-list class="w-4 h-4" />
-                                    <span>My Jobs</span>
+                                    <span>My Requests</span>
                                     @if($jobUpdateCount > 0)
                                         <span class="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 py-0.5 text-[11px] font-semibold text-white">
                                             {{ $jobUpdateCount }}
@@ -178,7 +188,7 @@
                     @endif
                     <a href="{{ url('/dashboard') }}" data-nav-link class="flex items-center gap-3 rounded-xl px-4 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 dark:text-slate-300 dark:hover:bg-slate-800/50">
                         <x-heroicon-o-squares-2x2 class="w-5 h-5 opacity-70" />
-                        Dashboard
+                        Home
                     </a>
                     <a href="{{ route('profile.edit') }}" data-nav-link class="flex items-center gap-3 rounded-xl px-4 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 dark:text-slate-300 dark:hover:bg-slate-800/50">
                         <x-heroicon-o-user class="w-5 h-5 opacity-70" />
@@ -190,7 +200,7 @@
                     </a>
                     <a href="{{ route('jobs.index') }}" data-nav-link class="flex items-center gap-3 rounded-xl px-4 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 dark:text-slate-300 dark:hover:bg-slate-800/50">
                         <x-heroicon-o-clipboard-document-list class="w-5 h-5 opacity-70" />
-                        <span>My Jobs</span>
+                        <span>My Requests</span>
                         @if($jobUpdateCount > 0)
                             <span class="ml-auto inline-flex min-w-6 items-center justify-center rounded-full bg-red-500 px-2 py-0.5 text-xs font-semibold text-white">
                                 {{ $jobUpdateCount }}

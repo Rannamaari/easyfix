@@ -37,6 +37,48 @@ enum JobStatus: string
         };
     }
 
+    /**
+     * Where the request stands for the customer, as one of four simple stages:
+     * 1 Received, 2 Confirmed, 3 Technician, 4 Done. Cancelled requests have no stage (0).
+     */
+    public function customerStage(): int
+    {
+        return match ($this) {
+            self::Requested, self::UnderReview, self::VisitChargeRequired => 1,
+            self::VisitChargePaid, self::InspectionScheduled, self::DiagnosisInProgress, self::Quoted, self::Approved => 2,
+            self::Assigned, self::EnRoute, self::InProgress => 3,
+            self::Completed => 4,
+            self::Cancelled => 0,
+        };
+    }
+
+    /**
+     * One plain sentence telling the customer what happens next.
+     */
+    public function customerMessage(): string
+    {
+        return match ($this) {
+            self::Requested => 'We have your request and will call you shortly to confirm.',
+            self::UnderReview => 'Our team is reviewing your request.',
+            self::VisitChargeRequired => 'Please pay the visit charge so we can schedule your technician.',
+            self::VisitChargePaid => 'Payment received. We are scheduling your visit.',
+            self::InspectionScheduled => 'Your visit is scheduled.',
+            self::DiagnosisInProgress => 'The technician is checking the problem.',
+            self::Quoted => 'Your quote is ready. Review and approve it to continue.',
+            self::Approved => 'Quote approved. We are arranging your technician.',
+            self::Assigned => 'A technician has been assigned to your job.',
+            self::EnRoute => 'Your technician is on the way.',
+            self::InProgress => 'Work is in progress.',
+            self::Completed => 'This job is completed.',
+            self::Cancelled => 'This request was cancelled.',
+        };
+    }
+
+    public function isOpen(): bool
+    {
+        return ! in_array($this, [self::Completed, self::Cancelled], true);
+    }
+
     public function color(): string
     {
         return match ($this) {

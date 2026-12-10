@@ -4,9 +4,10 @@
     $tabClass = 'flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium';
     $idle = 'text-gray-500 dark:text-slate-400';
     $active = 'text-blue-600 dark:text-blue-400';
-    $onHome = request()->is('/');
+    $onHome = request()->is('/') || request()->routeIs('dashboard');
+    $homeHref = auth()->check() ? route('dashboard') : url('/');
     $onServices = request()->routeIs('services.*');
-    $onJobs = request()->routeIs('jobs.index', 'jobs.show', 'dashboard');
+    $onJobs = request()->routeIs('jobs.index', 'jobs.show');
     $onLogin = request()->routeIs('login', 'login.password', 'register', 'register.*');
 @endphp
 @if(empty($hideTabbar))
@@ -14,7 +15,7 @@
 <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 backdrop-blur md:hidden dark:border-slate-800 dark:bg-slate-950/95"
      style="padding-bottom: env(safe-area-inset-bottom)" aria-label="App navigation">
     <div class="mx-auto flex max-w-md items-stretch px-1">
-        <a href="{{ url('/') }}" class="{{ $tabClass }} {{ $onHome ? $active : $idle }}" @if($onHome) aria-current="page" @endif>
+        <a href="{{ $homeHref }}" class="{{ $tabClass }} {{ $onHome ? $active : $idle }}" @if($onHome) aria-current="page" @endif>
             <x-dynamic-component :component="$onHome ? 'heroicon-s-home' : 'heroicon-o-home'" class="h-6 w-6" />
             Home
         </a>
@@ -31,7 +32,7 @@
         @auth
             <a href="{{ route('jobs.index') }}" class="{{ $tabClass }} {{ $onJobs ? $active : $idle }}" @if($onJobs) aria-current="page" @endif>
                 <x-dynamic-component :component="$onJobs ? 'heroicon-s-clipboard-document-list' : 'heroicon-o-clipboard-document-list'" class="h-6 w-6" />
-                My Jobs
+                Requests
             </a>
         @else
             <a href="{{ route('login') }}" class="{{ $tabClass }} {{ $onLogin ? $active : $idle }}" @if($onLogin) aria-current="page" @endif>

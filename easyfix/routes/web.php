@@ -16,6 +16,11 @@ use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
+    // Logged-in people go straight to their own home screen.
+    if (auth()->check()) {
+        return redirect()->route('dashboard');
+    }
+
     $latestPosts = \App\Models\BlogPost::published()->ordered()->take(1)->get();
     return view('welcome', compact('latestPosts'));
 })->name('home');
@@ -119,12 +124,20 @@ Route::prefix('professionals')->name('professionals.')->group(function () {
 
 Route::get('/dashboard', function () {
     $user = request()->user();
+    $jobs = $user->isCustomer()
+        ? $user->jobRequestsAsCustomer()->with(['category', 'latestQuote', 'updateRequests'])->latest()->take(8)->get()
+        : collect();
+
+    // The big card at the top shows a request waiting for the customer (a quote to approve, a charge to pay);
+    // otherwise the newest request that is still in progress.
+    $waitingOnCustomer = [\App\Enums\JobStatus::Quoted, \App\Enums\JobStatus::VisitChargeRequired];
+    $activeJob = $jobs->first(fn ($job) => in_array($job->status, $waitingOnCustomer, true))
+        ?? $jobs->first(fn ($job) => $job->status->isOpen());
 
     return view('dashboard', [
         'categories' => \App\Models\ServiceCategory::active()->ordered()->get(),
-        'recentJobs' => $user->isCustomer()
-            ? $user->jobRequestsAsCustomer()->with('category')->latest()->take(3)->get()
-            : collect(),
+        'activeJob' => $activeJob,
+        'otherJobs' => $jobs->reject(fn ($job) => $activeJob && $job->id === $activeJob->id)->take(5),
     ]);
 })->middleware(['auth', 'verified'])->name('dashboard');
 
