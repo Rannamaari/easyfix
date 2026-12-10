@@ -157,15 +157,6 @@ class RegisteredUserController extends Controller
             ]);
         }
 
-        // An email already on an account can only be used to log in after its owner has verified it.
-        $existing = User::query()->where('email', $email)->first();
-
-        if ($existing && ! $existing->hasConfirmedEmail()) {
-            return back()->withErrors([
-                'email' => 'This email is not verified yet. Log in with your phone number, then verify your email under Profile to use it here.',
-            ])->withInput();
-        }
-
         if ($message = app(EmailLoginCode::class)->blockedMessage($email)) {
             return back()->withErrors(['email' => $message])->withInput();
         }
@@ -388,14 +379,6 @@ class RegisteredUserController extends Controller
         $viaEmail = $signupVerification->signup_method === 'email';
         $user = $this->accountFor($signupVerification);
 
-        if ($user && $viaEmail && ! $user->hasConfirmedEmail()) {
-            $signupVerification->delete();
-
-            return redirect()->route('login')->withErrors([
-                'email' => 'This email is not verified yet. Log in with your phone number, then verify your email under Profile.',
-            ]);
-        }
-
         if ($user && $user->isAdmin()) {
             // Admin accounts never sign in with an SMS code alone.
             $signupVerification->delete();
@@ -406,8 +389,10 @@ class RegisteredUserController extends Controller
         }
 
         if ($user) {
+            // Entering the emailed code proves the address belongs to this person, so it counts as verified from now on.
             $user->forceFill($viaEmail ? [
                 'email_verified_at' => $user->email_verified_at ?: now(),
+                'email_confirmed_at' => $user->email_confirmed_at ?: now(),
             ] : [
                 'phone_verified_at' => $user->phone_verified_at ?: now(),
                 'email_verified_at' => $user->email_verified_at ?: now(),
